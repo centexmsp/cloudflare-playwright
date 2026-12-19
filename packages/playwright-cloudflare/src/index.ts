@@ -6,11 +6,12 @@ import { setTimeOrigin, timeOrigin } from 'playwright-core/lib/utils/isomorphic/
 import { transportZone, WebSocketTransport } from './cloudflare/webSocketTransport';
 import { wrapClientApis } from './cloudflare/wrapClientApis';
 import { unsupportedOperations } from './cloudflare/unsupportedOperations';
+import { encodeGuardrailsHeader, GUARDRAILS_HEADER } from './cloudflare/guardrails';
 import * as packageJson from '../package.json';
 
 import type { ProtocolRequest } from 'playwright-core/lib/server/transport';
 import type { CRBrowser } from 'playwright-core/lib/server/chromium/crBrowser';
-import type { AcquireResponse, ActiveSession, Browser, BrowserBindingKey, BrowserEndpoint, BrowserWorker, ClosedSession, ConnectOverCDPOptions, HistoryResponse, LimitsResponse, SessionsResponse, WorkersLaunchOptions } from '..';
+import type { AcquireResponse, ActiveSession, Browser, BrowserBindingKey, BrowserEndpoint, BrowserRunOptions, BrowserWorker, ClosedSession, ConnectOverCDPOptions, HistoryResponse, LimitsResponse, SessionGuardrails, SessionsResponse, WorkersLaunchOptions } from '..';
 import type { ChannelOwner } from 'playwright-core/lib/client/channelOwner';
 
 function resetMonotonicTime() {
@@ -27,6 +28,7 @@ wrapClientApis();
 
 const HTTP_FAKE_HOST = 'http://fake.host';
 const WS_FAKE_HOST = 'ws://fake.host';
+const rpcBindings = new WeakSet<object>();
 
 const originalConnectOverCDP = playwright.chromium.connectOverCDP;
 // HACK this is a major hack, but we need it to make playwright-mcp and stagehand work without modifying their code extensively.
@@ -45,43 +47,70 @@ const originalConnectOverCDP = playwright.chromium.connectOverCDP;
     : launch(wsUrl.toString());
 };
 
-async function connectDevtools(endpoint: BrowserEndpoint, options: { sessionId: string, persistent?: boolean }): Promise<WebSocket> {
+async function connectDevtools(endpoint: BrowserEndpoint, options: { sessionId?: string, persistent?: boolean, browser?: string, guardrails?: SessionGuardrails }): Promise<WebSocket> {
   resetMonotonicTime();
-  const url = new URL(`${HTTP_FAKE_HOST}/v1/connectDevtools`);
-  url.searchParams.set('browser_session', options.sessionId);
+  const url = new URL(`${HTTP_FAKE_HOST}/v1/devtools/browser${options.sessionId ? `/${options.sessionId}` : ''}`);
   if (options.persistent)
     url.searchParams.set('persistent', 'true');
+  if (options.browser)
+    url.searchParams.set('browser', options.browser);
+  // Only on the upgrade that acquires. Connecting to an existing session carries the policy
+  // it was acquired with, and core rejects a session-scoped one there because guardrails are
+  // latched at acquire time and cannot be changed afterwards.
+  const guardrails = options.sessionId ? undefined : options.guardrails;
   const response = await getBrowserBinding(endpoint).fetch(url, {
     headers: {
       'Upgrade': 'websocket',
       'cf-brapi-client': `@cloudflare/playwright@${packageJson.version}`,
+      ...(guardrails ? { [GUARDRAILS_HEADER]: encodeGuardrailsHeader(guardrails) } : {}),
     },
   });
-  const webSocket = response.webSocket!;
+  // A refused upgrade has no websocket to accept, so surface what core said instead of
+  // failing on a null dereference further down.
+  if (!response.webSocket)
+    throw new Error(`Unable to connect to browser: code: ${response.status}: message: ${await response.text()}`);
+
+  const webSocket = response.webSocket;
   webSocket.accept();
   return webSocket;
 }
 
-function extractOptions(endpoint: BrowserEndpoint): { sessionId?: string, keep_alive?: number, persistent?: boolean } {
+function extractOptions(endpoint: BrowserEndpoint): { sessionId?: string, keep_alive?: number, persistent?: boolean, browser?: 'kitesurf' } {
   if (typeof endpoint === 'string' || endpoint instanceof URL) {
     const url = endpoint instanceof URL ? endpoint : new URL(endpoint);
-    const sessionId = url.searchParams.get('browser_session') ?? undefined;
+    // Support both old format (?browser_session=) and new format (/v1/devtools/browser/:sessionId)
+    const pathMatch = url.pathname.match(/^\/v1\/devtools\/browser\/([^/]+)$/);
+    const sessionId = pathMatch?.[1] ?? url.searchParams.get('browser_session') ?? undefined;
     const keepAlive = url.searchParams.has('keep_alive') ? parseInt(url.searchParams.get('keep_alive')!, 10) : undefined;
     const persistent = url.searchParams.has('persistent');
-    return { sessionId, keep_alive: keepAlive, persistent };
+    const browser = (url.searchParams.get('browser') as 'kitesurf' | null) ?? undefined;
+    return { sessionId, keep_alive: keepAlive, persistent, browser };
   }
   return {};
 }
 
-export function endpointURLString(binding: BrowserWorker | BrowserBindingKey, options?: { sessionId?: string, persistent?: boolean, keepAlive?: number }): string {
+function validateKitesurfOptions(options?: WorkersLaunchOptions): void {
+  if (options?.browser !== 'kitesurf')
+    return;
+  const incompatible: string[] = [];
+  if (options.lab)
+    incompatible.push('lab');
+  if (options.outboundByHost)
+    incompatible.push('outboundByHost');
+  if (incompatible.length)
+    throw new Error(`Options not supported with browser="kitesurf": ${incompatible.join(', ')}`);
+}
+
+export function endpointURLString(binding: BrowserWorker | BrowserBindingKey, options?: { sessionId?: string, persistent?: boolean, keepAlive?: number, browser?: 'kitesurf' }): string {
   const bindingKey = typeof binding === 'string' ? binding : Object.keys(env).find(key => (env as any)[key] === binding);
   if (!bindingKey || !(bindingKey in env))
     throw new Error(`No binding found for ${binding}`);
 
-  const url = new URL(`${HTTP_FAKE_HOST}/v1/connectDevtools`);
+  const sessionPath = options?.sessionId ? `/${options.sessionId}` : '';
+  const url = new URL(`${HTTP_FAKE_HOST}/v1/devtools/browser${sessionPath}`);
   url.searchParams.set('browser_binding', bindingKey);
-  if (options?.sessionId)
-    url.searchParams.set('browser_session', options.sessionId);
+  if (options?.browser)
+    url.searchParams.set('browser', options.browser);
   if (options?.persistent)
     url.searchParams.set('persistent', 'true');
   if (options?.keepAlive)
@@ -95,7 +124,9 @@ async function createBrowser(transport: WebSocketTransport, options?: { persiste
     if (options?.persistent)
       url.searchParams.set('persistent', 'true');
     const browser = await originalConnectOverCDP.call(playwright.chromium, url.toString(), {}) as Browser;
-    browser.sessionId = () => transport.sessionId;
+    // sessionId is undefined for kitesurf browsers
+    // The public types express that through the SessionlessBrowser overload of launch().
+    browser.sessionId = () => transport.sessionId as string;
     return browser;
   });
 }
@@ -119,16 +150,48 @@ export async function connect(endpoint: BrowserEndpoint, sessionIdOrOptions?: st
   if (!options.sessionId)
     throw new Error(`Session ID is required for connect()`);
 
-  const webSocket = await connectDevtools(getBrowserBinding(endpoint), options as { sessionId: string });
+  const binding = getBrowserBinding(endpoint);
+  let connectionEndpoint = binding;
+  if (rpcBindings.has(binding)) {
+    const connection = await binding.connectSession!(options.sessionId);
+    connectionEndpoint = connection.webSocket;
+  }
+  const webSocket = await connectDevtools(connectionEndpoint, options as { sessionId: string });
   const transport = new WebSocketTransport(webSocket, options.sessionId);
   // keeps the endpoint and options for client -> server async communication
   return await createBrowser(transport, options);
 }
 
 export async function launch(endpoint: BrowserEndpoint, launchOptions?: WorkersLaunchOptions & { persistent?: boolean }): Promise<Browser> {
-  const { sessionId } = await acquire(endpoint, launchOptions);
-  const options = { ...extractOptions(endpoint), ...launchOptions, sessionId };
-  const webSocket = await connectDevtools(getBrowserBinding(endpoint), options);
+  const options = { ...extractOptions(endpoint), ...launchOptions };
+  validateKitesurfOptions(options);
+  const binding = getBrowserBinding(endpoint);
+
+  const wantsRpcLaunch = options.lab || options.outboundByHost;
+  if (options.outboundByHost && (options.browser || typeof binding.launch !== 'function'))
+    throw new Error('outboundByHost requires a Browser Run RPC binding');
+
+  if (wantsRpcLaunch && !options.browser && typeof binding.launch === 'function') {
+    const connection = await binding.launch(toBrowserRunOptions(options));
+    const webSocket = await connectDevtools(connection.webSocket, {
+      sessionId: connection.sessionId,
+      persistent: options.persistent,
+    });
+    const transport = new WebSocketTransport(webSocket, connection.sessionId);
+    const browser = await createBrowser(transport, options) as Browser & ChannelOwner;
+    const browserImpl = browser._connection.toImpl!(browser) as CRBrowser;
+    const doClose = async () => {
+      const message: ProtocolRequest = { method: 'Browser.close', id: kBrowserCloseMessageId, params: {} };
+      transport.send(message);
+    };
+    browserImpl.options.browserProcess = { close: doClose, kill: doClose };
+    return browser;
+  }
+
+  // kitesurf browsers acquire and connect in one go, skip acquire
+  // and connect straight to the devtools endpoint without a session id
+  const sessionId = options.browser === 'kitesurf' ? undefined : (await acquire(endpoint, launchOptions)).sessionId;
+  const webSocket = await connectDevtools(getBrowserBinding(endpoint), { ...options, sessionId });
   const transport = new WebSocketTransport(webSocket, sessionId);
   // keeps the endpoint and options for client -> server async communication
   const browser = await createBrowser(transport, options) as Browser & ChannelOwner;
@@ -145,11 +208,40 @@ export async function launch(endpoint: BrowserEndpoint, launchOptions?: WorkersL
 
 export async function acquire(endpoint: BrowserEndpoint, options?: WorkersLaunchOptions): Promise<AcquireResponse> {
   options = { ...extractOptions(endpoint), ...options };
-  let acquireUrl = `${HTTP_FAKE_HOST}/v1/acquire`;
-  if (options?.keep_alive)
-    acquireUrl = `${acquireUrl}?keep_alive=${options.keep_alive}`;
+  validateKitesurfOptions(options);
+  const binding = getBrowserBinding(endpoint);
+  const wantsRpcAcquire = options.lab || options.outboundByHost;
+  if (options.outboundByHost && (options.browser || typeof binding.acquire !== 'function'))
+    throw new Error('outboundByHost requires a Browser Run RPC binding');
+  if (wantsRpcAcquire && !options.browser && typeof binding.acquire === 'function') {
+    const response = await binding.acquire(toBrowserRunOptions(options));
+    rpcBindings.add(binding);
+    return response;
+  }
 
-  const res = await getBrowserBinding(endpoint).fetch(acquireUrl);
+  // add options to acquire endpoint as query parameters
+  const searchParams = new URLSearchParams();
+  if (options?.keep_alive)
+    searchParams.set('keep_alive', options.keep_alive.toString());
+  if (options?.recording)
+    searchParams.set('recording', options.recording.toString());
+  if (options?.lab)
+    searchParams.set('lab', options.lab.toString());
+
+  // POST /v1/devtools/browser rather than GET /v1/acquire: it takes the same query
+  // parameters and is the only acquire endpoint that accepts a guardrails policy.
+  const acquireUrl = `${HTTP_FAKE_HOST}/v1/devtools/browser?${searchParams.toString()}`;
+  const res = await binding.fetch(acquireUrl, {
+    method: 'POST',
+    // Guardrails travel in the body here, unlike the websocket upgrades that have to
+    // use a header.
+    ...(options?.guardrails
+      ? {
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ guardrails: options.guardrails }),
+      }
+      : {}),
+  });
   const status = res.status;
   const text = await res.text();
   if (status !== 200) {
@@ -160,6 +252,18 @@ export async function acquire(endpoint: BrowserEndpoint, options?: WorkersLaunch
   // Got a 200, so response text is actually an AcquireResponse
   const response: AcquireResponse = JSON.parse(text);
   return response;
+}
+
+function toBrowserRunOptions(options?: WorkersLaunchOptions & { persistent?: boolean }): BrowserRunOptions {
+  const rpcOptions = { ...options };
+  const keepAlive = rpcOptions.keep_alive;
+  delete rpcOptions.keep_alive;
+  delete rpcOptions.browser;
+  delete rpcOptions.persistent;
+  return {
+    ...rpcOptions,
+    ...(keepAlive === undefined ? {} : { keepAlive }),
+  } as BrowserRunOptions;
 }
 
 export async function sessions(endpoint: BrowserEndpoint): Promise<ActiveSession[]> {

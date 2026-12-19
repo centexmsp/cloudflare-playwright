@@ -1,8 +1,13 @@
 {
   "name": "@cloudflare/playwright",
-  "description": "Playwright for Cloudflare Workers",
-  "version": "1.0.0-next",
+  "description": "Playwright for Cloudflare Browser Run (formerly Browser Rendering)",
+  "version": "1.3.7-next",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudflare/playwright.git",
+    "directory": "packages/playwright-cloudflare"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -22,9 +27,10 @@
     "generate-injected:core": "cd ../.. && node ./utils/generate_injected.js",
     "ci:core:bundles:utils": "cd ../playwright-core/bundles/utils && npm ci",
     "ci:core:bundles:zip": "cd ../playwright-core/bundles/zip && npm ci",
+    "ci:core:bundles:mcp": "cd ../playwright-core/bundles/mcp && npm ci",
     "ci:test:bundles:expect": "cd ../playwright/bundles/expect && npm ci",
     "ci:bundles:pngjs": "cd ./bundles/pngjs && npm ci",
-    "ci:bundles": "npm run ci:core:bundles:utils && npm run ci:core:bundles:zip && npm run ci:test:bundles:expect && npm run ci:bundles:pngjs",
+    "ci:bundles": "npm run ci:core:bundles:utils && npm run ci:core:bundles:zip && npm run ci:core:bundles:mcp && npm run ci:test:bundles:expect && npm run ci:bundles:pngjs",
     "ci:tests": "cd tests && npm ci",
     "build:bundles": "node utils/build_bundles.js",
     "build:types": "node utils/copy_types.js",
@@ -40,5 +46,13 @@
     "@tsconfig/node18": "^18.2.6",
     "pkg-pr-new": "^0.0.59",
     "vite": "^6.1.0"
+  },
+  "peerDependencies": {
+    "playwright-core": "*"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
   }
 }
