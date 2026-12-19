@@ -1,5 +1,9 @@
 # Playwright for Browser Rendering
 
+## Consolidation
+
+Phase 16 on the M5, 2026-12-18 7:57 PM CT. Survivor is `~/developer/cloudflare-playwright` on main `4103f2f9`. One checkout, no worktrees (L1, L3, L4). No lane was removed. The osint checkout `~/developer/osint-platform/modules/cloudflare-playwright` stayed at `4103f2f9`. Remote tip `1d3a94c4` is the head of merged pull #1 and is not an ancestor of main. It was not pushed again. `PLAN.md`, `CHANGELOG.md`, `wiki/HANDOFF.md`, and `wiki/ROADMAP.md` are still absent. Plan: `~/REPO-CONSOLIDATION-PLAN-2026-12-01-r3.md`. Status: `~/backups/r3/STATUS-r3.md`.
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/playwright/tree/main/packages/playwright-cloudflare/examples/todomvc)
 
 Fork of [Playwright](https://github.com/microsoft/playwright/) that was modified to be compatible with [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Browser Rendering](https://developers.cloudflare.com/browser-rendering/).
