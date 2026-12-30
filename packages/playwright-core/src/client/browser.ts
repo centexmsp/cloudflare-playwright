@@ -58,10 +58,8 @@ export class Browser extends ChannelOwner<channels.BrowserChannel> implements ap
   async newContext(
     options: BrowserContextOptions = {},
   ): Promise<BrowserContext> {
-    if (!options.userAgent) {
-      options.userAgent =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36";
-    }
+    if (!options.userAgent)
+      options.userAgent = CLOUDFLARE_DEFAULT_USER_AGENT;
     return await this._innerNewContext(options, false);
   }
 
@@ -80,11 +78,9 @@ export class Browser extends ChannelOwner<channels.BrowserChannel> implements ap
     await this._channel.disconnectFromReusedContext({ reason });
   }
 
-  async _innerNewContext(options: BrowserContextOptions = {}, forReuse: boolean): Promise<BrowserContext> {
-    options = this._browserType._playwright.selectors._withSelectorOptions({
-      ...this._browserType._playwright._defaultContextOptions,
-      ...options,
-    });
+  async _innerNewContext(userOptions: BrowserContextOptions = {}, forReuse: boolean): Promise<BrowserContext> {
+    const options = this._browserType._playwright.selectors._withSelectorOptions(userOptions);
+    await this._instrumentation.runBeforeCreateBrowserContext(options);
     const contextOptions = await prepareBrowserContextParams(this._platform, options);
     const response = forReuse ? await this._channel.newContextForReuse(contextOptions) : await this._channel.newContext(contextOptions);
     const context = BrowserContext.from(response.context);
@@ -193,3 +189,5 @@ export class Browser extends ChannelOwner<channels.BrowserChannel> implements ap
     this.emit(Events.Browser.Disconnected, this);
   }
 }
+
+export const CLOUDFLARE_DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36';

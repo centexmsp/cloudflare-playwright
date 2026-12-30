@@ -1,13 +1,12 @@
-import { launch, connect, sessions, history, acquire, limits, endpointURLString, BrowserEndpoint, BrowserWorker, ActiveSession } from '@cloudflare/playwright';
+import { launch, connect, sessions, history, acquire, limits, endpointURLString, BrowserWorker, ActiveSession } from '@cloudflare/playwright';
 import playwright from '@cloudflare/playwright';
 
 import { test, expect } from '../server/workerFixtures';
 
 async function fetchSingleSession(endpoint: BrowserWorker, sessionId: string) {
-  const response = await endpoint.fetch(`http://fake.host/v1/sessions?sessionId=${sessionId}`);
-  const { sessions } = await response.json() as { sessions: ActiveSession[] };
-  expect(sessions).toHaveLength(1);
-  const session = sessions[0];
+  const response = await endpoint.fetch(`http://fake.host/v1/devtools/session/${sessionId}`);
+  expect(response.ok).toBeTruthy();
+  const session = await response.json() as ActiveSession;
   expect(session.sessionId).toBe(sessionId);
   return session;
 }
@@ -15,12 +14,77 @@ async function fetchSingleSession(endpoint: BrowserWorker, sessionId: string) {
 test(`should list sessions @smoke`, async ({ binding }) => {
   const before = await sessions(binding);
   const browser = await launch(binding);
-  
+
   expect(before.map(a => a.sessionId)).not.toContain(browser.sessionId());
   // fails if session doesn't exist
   await fetchSingleSession(binding, browser.sessionId());
 
   browser.close();
+});
+
+test(`should launch a lab browser`, async ({ binding }) => {
+  const browser = await launch(binding, { lab: true });
+  expect(browser.sessionId()).toBeTruthy();
+  await browser.close();
+});
+
+test(`should pass lab and outbound workers to the RPC acquire method`, async () => {
+  let received: unknown;
+  const outboundWorker = { fetch: async () => new Response('ok') } as BrowserWorker;
+  const rpcBinding = {
+    fetch: async () => new Response('ok'),
+    acquire: async (options: unknown) => {
+      received = options;
+      return { sessionId: 'session' };
+    },
+  } as BrowserWorker;
+
+  await acquire(rpcBinding, { lab: true, outboundByHost: { 'app.example.com': outboundWorker } });
+  expect(received).toEqual({ lab: true, outboundByHost: { 'app.example.com': outboundWorker } });
+});
+
+test(`should translate keep_alive for RPC acquire`, async () => {
+  let received: unknown;
+  const rpcBinding = {
+    fetch: async () => new Response('ok'),
+    acquire: async (options: unknown) => {
+      received = options;
+      return { sessionId: 'session' };
+    },
+  } as BrowserWorker;
+
+  await acquire(rpcBinding, { lab: true, keep_alive: 30000 });
+  expect(received).toEqual({ lab: true, keepAlive: 30000 });
+});
+
+test(`should pass translated options to RPC launch`, async () => {
+  let received: unknown;
+  const rpcBinding = {
+    fetch: async () => new Response('ok'),
+    launch: async (options: unknown) => {
+      received = options;
+      return {
+        sessionId: 'session',
+        webSocket: { fetch: async () => new Response('not a websocket') } as BrowserWorker,
+      };
+    },
+  } as BrowserWorker;
+
+  await expect(launch(rpcBinding, { lab: true, keep_alive: 30000 })).rejects.toThrow();
+  expect(received).toEqual({ lab: true, keepAlive: 30000 });
+});
+
+test(`should preserve lab for a fetch-only acquire binding`, async () => {
+  let request: Request | undefined;
+  const legacyBinding = {
+    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+      request = new Request(input, init);
+      return Response.json({ sessionId: 'session' });
+    },
+  } as BrowserWorker;
+
+  await acquire(legacyBinding, { lab: true });
+  expect(new URL(request!.url).searchParams.get('lab')).toBe('true');
 });
 
 test(`should keep session open when closing browser created with connect`, async ({ binding }) => {
@@ -59,7 +123,7 @@ test(`should close session after keep_alive`, async ({ binding }) => {
 
 test(`should add new session to history when launching browser`, async ({ binding }) => {
   const before = await history(binding);
-  const launchedBrowser = await launch (binding);
+  const launchedBrowser = await launch(binding);
   const after = await history(binding);
 
   expect(before.map(a => a.sessionId)).not.toContain(launchedBrowser.sessionId());
@@ -88,13 +152,19 @@ test(`should have functions in default exported object`, () => {
 
 test(`should create endpoint url`, async ({ binding }) => {
   const url1 = endpointURLString(binding);
-  expect(url1).toContain('http://fake.host/v1/connectDevtools?browser_binding=BROWSER');
+  expect(url1).toContain('http://fake.host/v1/devtools/browser?browser_binding=BROWSER');
 
   const url2 = endpointURLString('BROWSER');
-  expect(url2).toContain('http://fake.host/v1/connectDevtools?browser_binding=BROWSER');
+  expect(url2).toContain('http://fake.host/v1/devtools/browser?browser_binding=BROWSER');
 
   // @ts-expect-error
   expect(() => endpointURLString('UNEXISTENT_BROWSER')).toThrow();
+
+  const url3 = endpointURLString(binding, { sessionId: 'test-session-id' });
+  expect(url3).toContain('http://fake.host/v1/devtools/browser/test-session-id?browser_binding=BROWSER');
+
+  const url4 = endpointURLString(binding, { browser: 'kitesurf' });
+  expect(url4).toBe('http://fake.host/v1/devtools/browser?browser_binding=BROWSER&browser=kitesurf');
 });
 
 test(`should create browser with persistent context on playwright.chromium.connectOverCDP`, async ({ binding, playwright }) => {

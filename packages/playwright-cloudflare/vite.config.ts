@@ -7,6 +7,8 @@ const baseDir = __dirname.replace(/\\/g, '/');
 // https://vitejs.dev/config/
 export default defineConfig({
   resolve: {
+    // Prefer TypeScript when a Node CommonJS shim sits beside the same module name.
+    extensions: ['.ts', '.tsx', '.mts', '.mjs', '.js', '.jsx', '.json'],
     alias: {
       'playwright-core/lib': path.resolve(__dirname, '../playwright-core/src'),
       'playwright/lib': path.resolve(__dirname, '../playwright/src'),
@@ -16,7 +18,6 @@ export default defineConfig({
       'async_hooks': 'node:async_hooks',
       'assert': 'node:assert',
       'buffer': 'node:buffer',
-      'child_process': 'node:child_process',
       'constants': 'node:constants',
       'crypto': 'node:crypto',
       'dns': 'node:dns',
@@ -25,14 +26,13 @@ export default defineConfig({
       'http': 'node:http',
       'http2': 'node:http2',
       'https': 'node:https',
-      'inspector': 'node:inspector',
       'module': 'node:module',
       'net': 'node:net',
       'os': 'node:os',
       'path': 'node:path',
       'process': 'node:process',
-      'readline': 'node:readline',
       'stream': 'node:stream',
+      'string_decoder': 'node:string_decoder',
       'tls': 'node:tls',
       'url': 'node:url',
       'util': 'node:util',
@@ -41,8 +41,16 @@ export default defineConfig({
       // bundles
       './utilsBundleImpl': path.resolve(__dirname, './src/bundles/utilsBundleImpl'),
       './zipBundleImpl': path.resolve(__dirname, './src/bundles/zipBundleImpl'),
+      './mcpBundleImpl': path.resolve(__dirname, './src/bundles/mcpBundleImpl'),
       './expectBundleImpl': path.resolve(__dirname, './src/bundles/expectBundleImpl'),
       'pngjs': path.resolve(__dirname, './src/bundles/pngjs'),
+
+      'child_process': path.resolve(__dirname, './src/mocks/childProcess'),
+      'node:child_process': path.resolve(__dirname, './src/mocks/childProcess'),
+      'readline': path.resolve(__dirname, './src/mocks/readline'),
+      'node:readline': path.resolve(__dirname, './src/mocks/readline'),
+      'inspector': path.resolve(__dirname, './src/mocks/inspector'),
+      'node:inspector': path.resolve(__dirname, './src/mocks/inspector'),
 
       // replace playwright transport with cloudflare workers transport
       './transport': path.resolve(__dirname, './src/cloudflare/webSocketTransport'),
@@ -96,7 +104,6 @@ export default defineConfig({
         'node:assert',
         'node:browser',
         'node:buffer',
-        'node:child_process',
         'node:constants',
         'node:crypto',
         'node:dns',
@@ -105,14 +112,13 @@ export default defineConfig({
         'node:http',
         'node:http2',
         'node:https',
-        'node:inspector',
         'node:module',
         'node:net',
         'node:os',
         'node:path',
         'node:process',
-        'node:readline',
         'node:stream',
+        'node:string_decoder',
         'node:timers',
         'node:tls',
         'node:url',

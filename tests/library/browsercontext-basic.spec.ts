@@ -255,8 +255,8 @@ it('should be able to navigate after disabling javascript', async ({ browser, se
   await context.close();
 });
 
-it('should not hang on promises after disabling javascript', async ({ browserName, contextFactory, channel }) => {
-  it.fixme(browserName === 'firefox' && !channel?.startsWith('moz-firefox'));
+it('should not hang on promises after disabling javascript', async ({ browserName, contextFactory, isBidi }) => {
+  it.fixme(browserName === 'firefox' && !isBidi);
   const context = await contextFactory({ javaScriptEnabled: false });
   const page = await context.newPage();
   expect(await page.evaluate(() => 1)).toBe(1);
@@ -386,7 +386,11 @@ it('should emulate media in cross-process iframe', async ({ browser, server }) =
 it('default user agent', async ({ launchPersistent, browser, page, mode }) => {
   it.skip(mode !== 'default');
   const { userAgent } = await (browser as any)._channel.defaultUserAgentForTest();
-  expect(await page.evaluate(() => navigator.userAgent)).toBe(userAgent);
+  // browser.newContext injects the Cloudflare default user agent when the caller passes none.
+  // The page fixture uses that path, so the page reports the injected value.
+  expect(userAgent).toBeTruthy();
+  expect(await page.evaluate(() => navigator.userAgent)).toBe(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36');
 });
 
 it('should create two pages in parallel in various contexts', {

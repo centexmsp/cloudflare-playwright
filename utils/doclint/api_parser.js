@@ -93,6 +93,9 @@ class ApiParser {
     if (!match)
       throw new Error('Invalid member: ' + spec.text);
     const metainfo = extractMetainfo(spec);
+    if (metainfo.hidden)
+      return;
+
     const name = match[3];
     let returnType = null;
     let optional = false;
@@ -125,8 +128,6 @@ class ApiParser {
     const clazz = /** @type {docs.Class} */(this.classes.get(match[2]));
     if (!clazz)
       throw new Error(`Unknown class ${match[2]} for member: ` + spec.text);
-    if (metainfo.hidden)
-      return;
 
     const existingMember = clazz.membersArray.find(m => m.name === name && m.kind === member.kind);
     if (existingMember && isTypeOverride(existingMember, member)) {
@@ -146,6 +147,9 @@ class ApiParser {
     const match = spec.text.match(/(param|option): (.*)/);
     if (!match)
       throw `Something went wrong with matching ${spec.text}`;
+    const metainfo = extractMetainfo(spec);
+    if (metainfo.hidden)
+      return null;
 
     // For "test.describe.only.title":
     // - className is "test"
@@ -227,10 +231,16 @@ class ApiParser {
     const arg = parseVariable(spec.text);
     const properties = [];
     for (const child of /** @type {MarkdownLiNode[]} */ (spec.children) || []) {
+      if (!child.text)
+        continue;
       const { name, text } = parseVariable(/** @type {string} */(child.text));
       const comments = /** @type {MarkdownNode[]} */ ([{ type: 'text', text }]);
       const childType = this.parseType(child, since);
-      properties.push(docs.Member.createProperty({ langs: {}, since, deprecated: undefined, discouraged: undefined }, name, childType.type, comments, !childType.optional));
+      const property = docs.Member.createProperty({ langs: {}, since, deprecated: undefined, discouraged: undefined }, name, childType.type, comments, !childType.optional);
+      const existing = properties.findIndex(item => item.name === name);
+      if (existing !== -1)
+        properties.splice(existing, 1);
+      properties.push(property);
     }
     const type = docs.Type.parse(arg.type, properties);
     return { type, optional: arg.optional };

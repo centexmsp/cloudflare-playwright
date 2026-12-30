@@ -13,7 +13,7 @@ on:
 jobs:
   submodule-security:
     name: Submodule Security Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository with submodules
         uses: actions/checkout@v4
@@ -127,7 +127,7 @@ jobs:
 
   submodule-dependency-scan:
     name: Submodule Dependency Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository with submodules
         uses: actions/checkout@v4

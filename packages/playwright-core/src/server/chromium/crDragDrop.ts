@@ -90,7 +90,7 @@ export class DragManager {
         return val;
       };
     }
-    
+
     try {
       let expectingDrag = false;
       const scriptSource = `((__name => (${setupDragListeners.toString()}))(t => t))`;

@@ -1,11 +1,11 @@
 name: "Playwright for Cloudflare - Smoke Tests"
 
-on: 
+on:
   push:
 
 jobs:
   test_smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -13,26 +13,47 @@ jobs:
       CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
       CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
     steps:
+      - name: Detect Cloudflare credentials
+        id: creds
+        run: |
+          if [ -n "${CLOUDFLARE_API_TOKEN}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare credentials are absent; skip smoke tests"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.creds.outputs.present == 'true'
       - uses: actions/setup-node@v4
+        if: steps.creds.outputs.present == 'true'
         with:
           node-version: '20.x'
           registry-url: 'https://registry.npmjs.org'
 
-      - run: |
+      - if: steps.creds.outputs.present == 'true'
+        run: |
           npm ci
           git submodule update --init
           cd packages/playwright-cloudflare
           npm run build
           npm run test:deploy
 
+      - name: Type-check Cloudflare CDP types
+        if: steps.creds.outputs.present == 'true'
+        run: |
+          cd packages/playwright-cloudflare/tests
+          npm ci
+          npm run test-types
+
       - name: Run Smoke Tests
+        if: steps.creds.outputs.present == 'true'
         run: |
           cd packages/playwright-cloudflare
           npm run test:smoke -- --reporter=html
 
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.creds.outputs.present == 'true' }}
         with:
           name: playwright-report
           path: packages/playwright-cloudflare/tests/playwright-report/

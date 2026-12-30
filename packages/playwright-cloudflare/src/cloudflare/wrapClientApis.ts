@@ -301,6 +301,7 @@ const apis: { [ApiK in keyof ApiTypeMap]: [ApiTypeMap[ApiK], { [K in KeysOfAsync
   response: [APIResponse.prototype, { body: true, json: true, text: true, dispose: true }],
   page: [Page.prototype, {
     opener: true,
+    agent: true,
     waitForSelector: true,
     dispatchEvent: true,
     evaluateHandle: true,

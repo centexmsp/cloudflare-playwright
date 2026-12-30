@@ -48,6 +48,7 @@ playwright.config.ts
 ### tsconfig path mapping
 
 Playwright supports [path mapping](https://www.typescriptlang.org/docs/handbook/module-resolution.html#path-mapping) declared in the `tsconfig.json`. Make sure that `baseUrl` is also set.
+Playwright supports [path mapping](https://www.typescriptlang.org/docs/handbook/module-resolution.html#path-mapping) declared in the `tsconfig.json`.
 
 Here is an example `tsconfig.json` that works with Playwright:
 
@@ -56,7 +57,10 @@ Here is an example `tsconfig.json` that works with Playwright:
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
+      /*
       "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to "baseUrl".
+      */
+      "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to the tsconfig.
     }
   }
 }

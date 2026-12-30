@@ -25,6 +25,9 @@ import { colors } from '../../utilsBundle';
 import { debugLogger } from './debugLogger';
 import { currentZone, emptyZone } from './zones';
 import { debugMode, isUnderTest } from './debug';
+import { zodToJsonSchema as zodToJsonSchemaV3, z } from '../../mcpBundle';
+import type zod3 from 'zod/v3';
+import type zod4 from 'zod';
 
 import type { Platform, Zone } from '../../client/platform';
 import type { Zone as ZoneImpl } from './zones';
@@ -61,7 +64,17 @@ export function setBoxedStackPrefixes(prefixes: string[]) {
   boxedStackPrefixes = prefixes;
 }
 
-const coreDir = path.dirname('.');
+function resolveCoreDir(): string {
+  try {
+    // Node resolves the package root so stack traces can mark Playwright frames.
+    return path.dirname(require.resolve('../../../package.json'));
+  } catch {
+    // Workers builds have no package.json resolve; an empty prefix disables the match.
+    return '';
+  }
+}
+
+const coreDir = resolveCoreDir();
 
 export const nodePlatform: Platform = {
   name: 'node',
@@ -121,6 +134,13 @@ export const nodePlatform: Platform = {
 
   streamWritable: (channel: channels.WritableStreamChannel) => {
     return new WritableStreamImpl(channel);
+  },
+
+  zodToJsonSchema: (schema: zod3.Schema | zod4.Schema): any => {
+    // https://zod.dev/library-authors?id=how-to-support-zod-3-and-zod-4-simultaneously
+    if ('_zod' in schema)
+      return z.toJSONSchema(schema);
+    return zodToJsonSchemaV3(schema);
   },
 
   zones: {

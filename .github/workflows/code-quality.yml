@@ -9,7 +9,7 @@ on:
 jobs:
   python-quality:
     name: Python Code Quality
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,36 +17,51 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Detect requirements.txt
+        id: requirements
+        run: |
+          if [ -f requirements.txt ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "requirements.txt is absent; skip Python quality"
+          fi
+
       - name: Set up Python
+        if: steps.requirements.outputs.present == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.requirements.outputs.present == 'true'
         run: |
           pip install -r requirements.txt
           pip install black flake8 isort mypy
 
       - name: Run Black (code formatting)
+        if: steps.requirements.outputs.present == 'true'
         run: |
           black --check scripts/ src/ || true
 
       - name: Run isort (import sorting)
+        if: steps.requirements.outputs.present == 'true'
         run: |
           isort --check-only scripts/ src/ || true
 
       - name: Run flake8 (linting)
+        if: steps.requirements.outputs.present == 'true'
         run: |
           flake8 scripts/ src/ --max-line-length=120 --extend-ignore=E203,W503 || true
 
       - name: Run mypy (type checking)
+        if: steps.requirements.outputs.present == 'true'
         run: |
           mypy scripts/ src/ --ignore-missing-imports || true
 
   rust-quality:
     name: Rust Code Quality
-    runs-on: ubuntu-latest
-    if: hashFiles('src/rust/**/*.rs') != ''
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -54,7 +69,18 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Detect Rust sources
+        id: rust
+        run: |
+          if find src/rust -name '*.rs' 2>/dev/null | grep -q .; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "src/rust has no Rust sources; skip Rust quality"
+          fi
+
       - name: Install Rust toolchain
+        if: steps.rust.outputs.present == 'true'
         uses: actions-rs/toolchain@v1
         with:
           toolchain: stable
@@ -62,18 +88,20 @@ jobs:
           override: true
 
       - name: Check formatting
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo fmt --all -- --check || true
 
       - name: Run clippy
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo clippy --all-targets --all-features -- -D warnings || true
 
   tests:
     name: Run Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -81,33 +109,48 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Detect Python test requirements
+        id: pytest
+        run: |
+          if [ -f requirements.txt ] && [ -f requirements-test.txt ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Python test requirements are absent; skip tests"
+          fi
+
       - name: Set up Python
+        if: steps.pytest.outputs.present == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.pytest.outputs.present == 'true'
         run: |
           pip install -r requirements.txt
           pip install pytest pytest-cov pytest-asyncio
 
       - name: Install test dependencies
+        if: steps.pytest.outputs.present == 'true'
         run: |
           pip install -r requirements-test.txt
 
       - name: Run Python tests
+        if: steps.pytest.outputs.present == 'true'
         run: |
           pytest tests/ -v --cov=scripts --cov=src --cov-report=xml --cov-report=term-missing --cov-fail-under=70
 
       - name: Upload coverage
         uses: codecov/codecov-action@v3
-        if: always()
+        if: always() && steps.pytest.outputs.present == 'true'
         with:
           file: ./tests/coverage.xml
           flags: python
           name: python-coverage
 
       - name: Check coverage threshold
+        if: steps.pytest.outputs.present == 'true'
         run: |
           coverage=$(pytest tests/ --cov=scripts --cov=src --cov-report=term --quiet | grep TOTAL | awk '{print $NF}' | sed 's/%//')
           if (( $(echo "$coverage < 70" | bc -l) )); then
