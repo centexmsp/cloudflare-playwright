@@ -110,7 +110,11 @@ export class Chromium extends BrowserType {
       const browserProcess: BrowserProcess = { close: doClose, kill: doClose };
       // in cloudflare workers, noDefaultViewport will set height to 1px, which is not what we want
       const noDefaultViewport = globalThis.navigator?.userAgent !== 'Cloudflare-Workers';
-      const persistent = new URL(endpointURL).searchParams.has('persistent') ? { noDefaultViewport } : undefined;
+      const endpoint = new URL(endpointURL);
+      // Node connectOverCDP matches upstream Playwright and attaches the default context.
+      // Workers keep the persistent query flag as the opt-in.
+      const workers = globalThis.navigator?.userAgent === 'Cloudflare-Workers';
+      const persistent = (!workers || endpoint.searchParams.has('persistent')) ? { noDefaultViewport } : undefined;
       const browserOptions: BrowserOptions = {
         slowMo: options.slowMo,
         name: 'chromium',

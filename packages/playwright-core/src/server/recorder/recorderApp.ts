@@ -68,7 +68,7 @@ export class RecorderApp {
     this._languageGeneratorOptions = {
       browserName: params.browserName,
       launchOptions: { headless: false, ...params.launchOptions, tracesDir: undefined },
-      contextOptions: { ...params.contextOptions },
+      contextOptions: withoutDefaultCloudflareUserAgent(params.contextOptions),
       deviceName: params.device,
       saveStorage: params.saveStorage,
     };
@@ -360,7 +360,7 @@ export class ProgrammaticRecorderApp {
     const languageGeneratorOptions = {
       browserName: browserName,
       launchOptions: { headless: false, ...params.launchOptions, tracesDir: undefined },
-      contextOptions: { ...params.contextOptions },
+      contextOptions: withoutDefaultCloudflareUserAgent(params.contextOptions),
       deviceName: params.device,
       saveStorage: params.saveStorage,
     };
@@ -402,6 +402,17 @@ function createRecorderFrontend(page: Page): RecorderFrontend {
       };
     },
   });
+}
+
+const CLOUDFLARE_DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36';
+
+function withoutDefaultCloudflareUserAgent(contextOptions: LanguageGeneratorOptions['contextOptions']): LanguageGeneratorOptions['contextOptions'] {
+  const options = { ...contextOptions };
+  // browser.newContext injects this user agent when the caller did not pass one.
+  // Codegen should treat that injected value as the default, not as an override.
+  if (options.userAgent === CLOUDFLARE_DEFAULT_USER_AGENT)
+    delete options.userAgent;
+  return options;
 }
 
 const recorderAppSymbol = Symbol('recorderApp');
