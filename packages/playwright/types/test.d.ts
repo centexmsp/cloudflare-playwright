@@ -1004,7 +1004,6 @@ interface TestConfig<TestArgs = {}, WorkerArgs = {}> {
    *       /*
    *       stdout: '/Listening on port (?<my_server_port>\\d+)/'
    *       *\/
-   *       ,
    *       stdout: /Listening on port (?<my_server_port>\d+)/
    *     },
    *   },

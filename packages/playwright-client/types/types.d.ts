@@ -20539,7 +20539,6 @@ export interface Request {
   response(): Promise<null|Response>;
 
   /**
-   *
    * The Service [Worker](https://playwright.dev/docs/api/class-worker) that is performing the request.
    *
    * **Details**
