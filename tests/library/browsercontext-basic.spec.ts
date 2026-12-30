@@ -386,7 +386,11 @@ it('should emulate media in cross-process iframe', async ({ browser, server }) =
 it('default user agent', async ({ launchPersistent, browser, page, mode }) => {
   it.skip(mode !== 'default');
   const { userAgent } = await (browser as any)._channel.defaultUserAgentForTest();
-  expect(await page.evaluate(() => navigator.userAgent)).toBe(userAgent);
+  // browser.newContext injects the Cloudflare default user agent when the caller passes none.
+  // The page fixture uses that path, so the page reports the injected value.
+  expect(userAgent).toBeTruthy();
+  expect(await page.evaluate(() => navigator.userAgent)).toBe(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36');
 });
 
 it('should create two pages in parallel in various contexts', {

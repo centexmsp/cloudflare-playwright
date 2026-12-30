@@ -823,7 +823,13 @@ class FrameSession {
           // TODO: this should actually be a CDP event that notifies about a cancelled navigation attempt.
           if (this._isMainFrame() && event.type === 'beforeunload' && !accept)
             this._page.frameManager.frameAbortedNavigation(this._page.mainFrame()._id, 'navigation cancelled by beforeunload dialog');
-          await this._client.send('Page.handleJavaScriptDialog', { accept, promptText });
+          try {
+            await this._client.send('Page.handleJavaScriptDialog', { accept, promptText });
+          } catch (e) {
+            // Headless Chromium can close the page session while a beforeunload dialog is being accepted.
+            if (!isSessionClosedError(e as Error))
+              throw e;
+          }
         },
         event.defaultPrompt));
   }
