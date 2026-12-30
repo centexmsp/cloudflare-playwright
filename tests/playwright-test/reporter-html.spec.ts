@@ -990,7 +990,7 @@ for (const useIntermediateMergeReport of [true, false] as const) {
       const popupPromise = page.waitForEvent('popup');
       await page.getByRole('link', { name: server.EMPTY_PAGE }).click();
       const popup = await popupPromise;
-      expect(popup.url()).toBe(server.EMPTY_PAGE);
+      await expect(popup).toHaveURL(server.EMPTY_PAGE);
     });
 
     test('should render text attachments as text', async ({ runInlineTest, page, showReport }) => {
