@@ -19,6 +19,6 @@
     "sirv-cli": "^2.0.0"
   },
   "dependencies": {
-    "svelte": "^5.37.3"
+    "svelte": "5.42.3"
   }
 }

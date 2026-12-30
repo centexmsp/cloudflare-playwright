@@ -26,6 +26,8 @@ jobs:
     - run: npm run build
     - run: npx playwright install --with-deps
     - run: npm run lint
+      env:
+        NODE_OPTIONS: --max-old-space-size=8192
     - name: Verify clean tree
       run: |
         if [[ -n $(git status -s) ]]; then
@@ -56,6 +58,14 @@ jobs:
         java-version: '21'
     - run: npm ci
     - run: pip install -r utils/doclint/linting-code-snippets/python/requirements.txt
-    - run: mvn package
+    - run: |
+        for attempt in 1 2 3 4 5; do
+          if mvn package; then
+            exit 0
+          fi
+          echo "Maven package failed on attempt $attempt"
+          sleep $((attempt * 15))
+        done
+        exit 1
       working-directory: utils/doclint/linting-code-snippets/java
     - run: node utils/doclint/linting-code-snippets/cli.js
