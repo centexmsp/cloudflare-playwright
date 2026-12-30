@@ -51,6 +51,7 @@ const ignores = [
   "packages/playwright-cloudflare/src/injected/*",
   "packages/playwright-cloudflare/tests/workerTests/",
   "packages/playwright-cloudflare/tests/proxyTests/",
+  "packages/playwright-cloudflare/submodules/",
   "packages/playwright-core/bundles/zip/src/third_party/",
   "packages/playwright-core/src/generated/*",
   "packages/playwright-core/src/third_party/",

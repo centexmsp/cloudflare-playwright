@@ -38,5 +38,6 @@
     "packages/**/node_modules",
     "packages/playwright-cloudflare/tests",
     "packages/playwright-cloudflare/examples",
+    "packages/playwright-cloudflare/submodules",
   ]
 }
