@@ -10,7 +10,7 @@ repos:
       - id: trailing-whitespace
         exclude: '^docs/'
       - id: end-of-file-fixer
-        exclude: '^docs/'
+        exclude: '^(docs/|packages/playwright/types/test\.d\.ts)'
       - id: check-yaml
       - id: check-json
         exclude: '(^|/)tsconfig.*\.json$'
