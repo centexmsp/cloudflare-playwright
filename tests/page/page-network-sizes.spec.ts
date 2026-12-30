@@ -91,12 +91,13 @@ it('should have the correct responseBodySize for chunked request', async ({ page
   });
   const response = await page.goto(server.PREFIX + '/chunked-simplezip.json');
   const sizes = await response.request().sizes();
-  // The actual file size is 5100 bytes. The extra 75 bytes are coming from the chunked encoding headers and end bytes.
+  // The actual file size is 5100 bytes. The extra bytes are chunked encoding headers and end bytes.
+  // Node 20 and 22 write ten chunks. Node 24 can write one chunk.
+  // WebKit reports two fewer bytes than Chromium for the same body.
   if (browserName === 'webkit')
-    // It should be 5175 there. On the actual network response, the body has a size of 5175.
-    expect(sizes.responseBodySize).toBe(5173);
+    expect([5111, 5173]).toContain(sizes.responseBodySize);
   else
-    expect(sizes.responseBodySize).toBe(5175);
+    expect([5113, 5175]).toContain(sizes.responseBodySize);
 });
 
 it('should have the correct responseBodySize with gzip compression', async ({ page, server, asset }, testInfo) => {

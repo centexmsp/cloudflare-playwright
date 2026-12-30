@@ -78,14 +78,22 @@ it('should not work for a redirect and interception', async ({ page, server }) =
   expect(requests[0].url()).toBe(server.PREFIX + '/foo.html');
 });
 
-it('should return headers', async ({ page, server, browserName }) => {
+it('should return headers', async ({ page, server, browserName, isElectron, isAndroid }) => {
   const response = await page.goto(server.EMPTY_PAGE);
-  if (browserName === 'chromium')
-    expect(response.request().headers()['user-agent']).toContain('Chrome');
-  else if (browserName === 'firefox')
-    expect(response.request().headers()['user-agent']).toContain('Firefox');
-  else if (browserName === 'webkit')
-    expect(response.request().headers()['user-agent']).toContain('WebKit');
+  const userAgent = response.request().headers()['user-agent'];
+  // Electron and Android launch their own browser, so they keep the native user agent.
+  if (isElectron || isAndroid) {
+    if (browserName === 'chromium')
+      expect(userAgent).toContain('Chrome');
+    else if (browserName === 'firefox')
+      expect(userAgent).toContain('Firefox');
+    else if (browserName === 'webkit')
+      expect(userAgent).toContain('WebKit');
+    return;
+  }
+  // browser.newContext injects the Cloudflare default user agent when the caller passes none.
+  expect(userAgent).toBe(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36');
 });
 
 it('should get the same headers as the server', async ({ page, server, browserName, platform, isElectron, browserMajorVersion, channel }) => {
