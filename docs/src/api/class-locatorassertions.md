@@ -1235,7 +1235,9 @@ assertThat(page.locator("ul")).containsText(new String[] {"Text 3"});
 from playwright.async_api import expect
 
 # ✓ Contains the right items in the right order
+"""
 await expect(page.locator("ul > li")).to_contain_text(["Text 1", "Text 3", "Text 4"])
+"""
 await expect(page.locator("ul > li")).to_contain_text(["Text 1", "Text 3"])
 
 # ✖ Wrong order
@@ -1252,7 +1254,9 @@ await expect(page.locator("ul")).to_contain_text(["Text 3"])
 from playwright.sync_api import expect
 
 # ✓ Contains the right items in the right order
+"""
 expect(page.locator("ul > li")).to_contain_text(["Text 1", "Text 3", "Text 4"])
+"""
 expect(page.locator("ul > li")).to_contain_text(["Text 1", "Text 3"])
 
 # ✖ Wrong order

@@ -365,6 +365,8 @@ class TypesGenerator {
         pushLine(line);
     }
     comment = out.join('\n');
+    comment = comment.replace(/```txt\n\* langs: js\n```\n?/g, '');
+    comment = comment.replace(/```txt\n\[Firefox\][^\n]*\n\[`option: BrowserType\.launch\.devtools`\][^\n]*\n```\n?/g, '');
     comment = renderPlaywrightDevLinks(comment, '', '/api');
 
     parts.push(indent + '/**');

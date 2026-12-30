@@ -15085,10 +15085,6 @@ export interface BrowserType<Unused = {}> {
      * Whether to run browser in headless mode. More details for
      * [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and
      *
-     * ```txt
-     * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the
-     * [`option: BrowserType.launch.devtools`] option is `true`.
-     * ```
      *
      * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true`.
      */
@@ -15476,10 +15472,6 @@ export interface BrowserType<Unused = {}> {
      * Whether to run browser in headless mode. More details for
      * [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and
      *
-     * ```txt
-     * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the
-     * [`option: BrowserType.launch.devtools`] option is `true`.
-     * ```
      *
      * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true`.
      */
@@ -20547,9 +20539,6 @@ export interface Request {
   response(): Promise<null|Response>;
 
   /**
-   * ```txt
-   * * langs: js
-   * ```
    *
    * The Service [Worker](https://playwright.dev/docs/api/class-worker) that is performing the request.
    *
@@ -21818,10 +21807,6 @@ export interface LaunchOptions {
    * Whether to run browser in headless mode. More details for
    * [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and
    *
-   * ```txt
-   * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the
-   * [`option: BrowserType.launch.devtools`] option is `true`.
-   * ```
    *
    * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true`.
    */
