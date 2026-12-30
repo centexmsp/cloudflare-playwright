@@ -8,7 +8,8 @@ on:
 
 jobs:
   test_smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    if: github.repository == 'cloudflare/playwright'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

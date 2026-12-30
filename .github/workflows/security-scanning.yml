@@ -6,21 +6,14 @@ on:
     - cron: '0 3 * * *'
   workflow_dispatch: # Allow manual trigger
   push:
-    paths:
-      - 'scripts/**'
-      - 'src/**'
-      - 'workflows/**'
-      - 'docker-compose.yml'
-      - 'requirements.txt'
-      - 'src/rust/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
 
 jobs:
   python-security:
     name: Python Security Scan
-    runs-on: ubuntu-latest
-    if: hashFiles('requirements-security.txt') != ''
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,70 +21,87 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Detect security requirements
+        id: security
+        run: |
+          if [ -f requirements-security.txt ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "requirements-security.txt is absent; skip Python security scan"
+          fi
+
       - name: Set up Python
+        if: steps.security.outputs.present == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install security tools
+        if: steps.security.outputs.present == 'true'
         run: |
           pip install -r requirements-security.txt
 
       - name: Run pip-audit (Supply Chain Security)
+        if: steps.security.outputs.present == 'true'
         run: |
           pip-audit --format json -o pip-audit-report.json || true
           pip-audit --format text || true
 
       - name: Run pip-licenses (License Compliance)
+        if: steps.security.outputs.present == 'true'
         run: |
           pip-licenses --format=json -o licenses-report.json || true
           pip-licenses --with-urls --with-authors || true
 
       - name: Run Bandit
+        if: steps.security.outputs.present == 'true'
         run: |
           bandit -r scripts/ src/ -f json -o bandit-report.json || true
           bandit -r scripts/ src/ -f txt || true
 
       - name: Run Safety
+        if: steps.security.outputs.present == 'true'
         run: |
           safety check --full-report || true
 
       - name: Run Semgrep
+        if: steps.security.outputs.present == 'true'
         run: |
           semgrep --config=auto scripts/ src/ --json -o semgrep-report.json || true
           semgrep --config=auto scripts/ src/ || true
 
       - name: Upload pip-audit report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.security.outputs.present == 'true'
         with:
           name: pip-audit-report
           path: pip-audit-report.json
 
       - name: Upload licenses report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.security.outputs.present == 'true'
         with:
           name: licenses-report
           path: licenses-report.json
 
       - name: Upload Bandit report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.security.outputs.present == 'true'
         with:
           name: bandit-report
           path: bandit-report.json
 
       - name: Upload Semgrep report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.security.outputs.present == 'true'
         with:
           name: semgrep-report
           path: semgrep-report.json
 
   workflow-security:
     name: Workflow Security Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -106,7 +116,7 @@ jobs:
 
   container-security:
     name: Container Security Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -127,13 +137,23 @@ jobs:
 
   rust-security:
     name: Rust Security Scan
-    runs-on: ubuntu-latest
-    if: hashFiles('src/rust/**/*.rs') != ''
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Detect Rust sources
+        id: rust
+        run: |
+          if find src/rust -name '*.rs' 2>/dev/null | grep -q .; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "src/rust has no Rust sources; skip Rust security scan"
+          fi
+
       - name: Install Rust toolchain
+        if: steps.rust.outputs.present == 'true'
         uses: actions-rs/toolchain@v1
         with:
           toolchain: stable
@@ -141,16 +161,19 @@ jobs:
           override: true
 
       - name: Run cargo fmt check
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo fmt --all -- --check || true
 
       - name: Run cargo clippy
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo clippy --all-targets --all-features -- -D warnings || true
 
       - name: Run cargo audit (Supply Chain Security)
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo install cargo-audit || true
@@ -158,12 +181,14 @@ jobs:
           cargo audit || true
 
       - name: Run cargo deny (Policy Enforcement)
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo install cargo-deny || true
           cargo deny check || true
 
       - name: Run cargo outdated (Dependency Updates)
+        if: steps.rust.outputs.present == 'true'
         run: |
           cd src/rust
           cargo install cargo-outdated || true
@@ -172,21 +197,21 @@ jobs:
 
       - name: Upload cargo-audit report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.rust.outputs.present == 'true'
         with:
           name: cargo-audit-report
           path: src/rust/cargo-audit-report.json
 
       - name: Upload cargo-outdated report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.rust.outputs.present == 'true'
         with:
           name: cargo-outdated-report
           path: src/rust/cargo-outdated-report.json
 
   comprehensive-scan:
     name: Comprehensive Security Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
