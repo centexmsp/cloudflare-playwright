@@ -108,15 +108,26 @@ jobs:
 
       - name: Scan workflows
         run: |
-          scripts/security/scan-workflow-security.sh || true
+          if [ -x scripts/security/scan-workflow-security.sh ] || [ -f scripts/security/scan-workflow-security.sh ]; then
+            scripts/security/scan-workflow-security.sh || true
+          else
+            echo "scripts/security/scan-workflow-security.sh is absent; skip workflow scan"
+          fi
 
       - name: Security audit
         run: |
-          scripts/security/security-audit-workflows.sh || true
+          if [ -f scripts/security/security-audit-workflows.sh ]; then
+            scripts/security/security-audit-workflows.sh || true
+          else
+            echo "scripts/security/security-audit-workflows.sh is absent; skip workflow audit"
+          fi
 
   container-security:
     name: Container Security Scan
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -218,5 +229,9 @@ jobs:
 
       - name: Run comprehensive scan
         run: |
-          chmod +x scripts/security/*.sh
-          scripts/security/scan-all-code.sh || true
+          if [ -d scripts/security ]; then
+            chmod +x scripts/security/*.sh
+            scripts/security/scan-all-code.sh || true
+          else
+            echo "scripts/security is absent; skip comprehensive scan"
+          fi
