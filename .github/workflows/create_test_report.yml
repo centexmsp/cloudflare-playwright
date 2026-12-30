@@ -37,7 +37,22 @@ jobs:
         NODE_OPTIONS: --max-old-space-size=8192
         HTML_REPORT_URL: 'https://mspwblobreport.z1.web.core.windows.net/run-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}-${{ github.sha }}/index.html'
 
+    - name: Detect Azure report credentials
+      id: azure
+      env:
+        AZURE_BLOB_REPORTS_CLIENT_ID: ${{ secrets.AZURE_BLOB_REPORTS_CLIENT_ID }}
+        AZURE_BLOB_REPORTS_TENANT_ID: ${{ secrets.AZURE_BLOB_REPORTS_TENANT_ID }}
+        AZURE_BLOB_REPORTS_SUBSCRIPTION_ID: ${{ secrets.AZURE_BLOB_REPORTS_SUBSCRIPTION_ID }}
+      run: |
+        if [ -n "${AZURE_BLOB_REPORTS_CLIENT_ID}" ] && [ -n "${AZURE_BLOB_REPORTS_TENANT_ID}" ] && [ -n "${AZURE_BLOB_REPORTS_SUBSCRIPTION_ID}" ]; then
+          echo "present=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "present=false" >> "$GITHUB_OUTPUT"
+          echo "Azure report credentials are absent; skip Azure upload"
+        fi
+
     - name: Azure Login
+      if: steps.azure.outputs.present == 'true'
       uses: azure/login@v2
       with:
         client-id: ${{ secrets.AZURE_BLOB_REPORTS_CLIENT_ID }}
@@ -45,6 +60,7 @@ jobs:
         subscription-id: ${{ secrets.AZURE_BLOB_REPORTS_SUBSCRIPTION_ID }}
 
     - name: Upload HTML report to Azure
+      if: steps.azure.outputs.present == 'true'
       run: |
         REPORT_DIR='run-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}-${{ github.sha }}'
         azcopy cp --recursive "./playwright-report/*" "https://mspwblobreport.blob.core.windows.net/\$web/$REPORT_DIR"
