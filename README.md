@@ -1,5 +1,11 @@
 # Playwright for Browser Run
 
+> Playwright fork that works with Cloudflare Browser Rendering.
+
+## Consolidation
+
+Phase 24 on the M5, 2026-12-30. This pull request adds `PLAN.md` and the README standard sections. Checkout is `~/cloudflare-playwright`. Main before this branch is `d6f378a3`. Pull #4 ignored `.cursor/hooks/logs/` and `playwright-vscode/`. Those paths stay on disk. Pull #2 remains OPEN and is listed in SKIPPED-PRS.txt. Consolidation links: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md) (L1), [REPO_HOME_ONE_CHECKOUT_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/REPO_HOME_ONE_CHECKOUT_SSOT.md) (L3), [cos-workqueue RULES.md](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md) (L4), catalog row [CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md#3-full-roster) section 3, row `cloudflare-playwright`. Plan: [PLAN.md](PLAN.md).
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/playwright/tree/main/packages/playwright-cloudflare/examples/todomvc)
 
 Fork of [Playwright](https://github.com/microsoft/playwright/) that was modified to be compatible with [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Browser Run](https://developers.cloudflare.com/browser-rendering/) (formerly Browser Rendering).
@@ -216,3 +222,64 @@ The following capabilities are not fully supported, but we’re actively working
 - [Videos](https://playwright.dev/docs/videos)
 
 This is **not an exhaustive list** — expect rapid changes as we work toward broader parity with the original feature set. You can also check [latest test results](https://playwright-full-test-report.pages.dev/) for a granular up to date list of the features that are fully supported
+
+## Status
+Lifecycle: active. Plan, current work orders, and pending work: [PLAN.md](PLAN.md). Default branch is `main`. This repo is a fork of `cloudflare/playwright`. Pull #2 remains OPEN and is listed in SKIPPED-PRS.txt. Live `wrangler` deploy stays HITL.
+
+## Quickstart
+On 2026-12-30, `npm ci`, `git submodule update --init`, and `cd packages/playwright-cloudflare && npm run build` succeeded with Node 20.20.2. Logs: `~/backups/r3/p24-playwright-npm-ci.txt`, `~/backups/r3/p24-playwright-submodule.txt`, `~/backups/r3/p24-playwright-cf-build.txt`. `npx wrangler dev --remote` was not run in this docs pull.
+
+```bash
+git clone git@github.com:centexmsp/cloudflare-playwright.git ~/cloudflare-playwright
+cd ~/cloudflare-playwright
+npm ci
+git submodule update --init
+cd packages/playwright-cloudflare
+npm run build
+```
+
+## Layout
+| Path | What lives there |
+|---|---|
+| packages/playwright-cloudflare/ | Cloudflare Playwright package and examples |
+| packages/playwright-core/ | Playwright core used by the Cloudflare package |
+| tests/ | library, page, MCP, and component tests |
+| docs/ | Playwright documentation sources |
+| LICENSE | Apache License 2.0 |
+| PLAN.md | plan, work orders, pending work |
+
+## Configuration
+Configuration names live in the retained Configuration section, in `packages/playwright-cloudflare/examples/todomvc/wrangler.toml`, and in `packages/playwright-cloudflare/examples/stagehand/wrangler.jsonc`. Secrets: 1Password CLI per [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10) and [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100); never in argv or env of staff tools.
+
+## Testing
+Documented commands: `npm ci`, `git submodule update --init`, and `cd packages/playwright-cloudflare && npm run build`. Those three commands succeeded on 2026-12-30 with Node 20.20.2. Coverage target: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md#4-testing-standards) section 4. Hosted checks on this fork are active. Program hosted Actions stay frozen; local merge evidence applies.
+
+## Security
+See [SECURITY.md](SECURITY.md). Secret handling follows [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10) and [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100). Live `wrangler` deploy stays HITL.
+
+## Contributing
+One checkout at `~/cloudflare-playwright`; no worktrees; one task at a time. Branch from `main`, open a small pull request, and wait for review.
+
+## Standards and rules
+- Program SSOT: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md), [CONSUMER_SSOT_BACKLINK_MINIMUM.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/CONSUMER_SSOT_BACKLINK_MINIMUM.md)
+- One checkout: [REPO_HOME_ONE_CHECKOUT_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/REPO_HOME_ONE_CHECKOUT_SSOT.md)
+- Plan and README format: [PROJECT_PLAN_FILE_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/PROJECT_PLAN_FILE_SSOT.md), [README_STANDARD_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/README_STANDARD_SSOT.md)
+- Rules that bind this repo: [cos-workqueue RULES.md](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md): [RUL-S04](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s04), [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10), [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100), [RUL-C89](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c89)
+- Hub catalog row: [CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md#3-full-roster) section 3, row `cloudflare-playwright`
+
+## Related repositories
+`cloudflare-puppeteer` is the sibling Cloudflare browser fork. `cloudflare-browser-isolation` is the Browser Isolation Worker.
+
+## License
+Apache-2.0. The `LICENSE` file is Apache License 2.0. Root `package.json` license is `Apache-2.0`. GitHub license is Apache-2.0.
+
+## Maintainers
+in81 (owner).
+
+## Docs-lint checklist
+- [x] Purpose line, status, and quickstart (`npm ci`, submodule init, and Cloudflare package build succeeded on 2026-12-30)
+- [x] Layout table, config names only, testing, security, contributing
+- [x] Standards and rules block with links
+- [x] PLAN.md exists and is linked
+- [ ] Related repos link back (the sibling fork and Browser Isolation Worker are recorded here; those repos do not yet record this consumer)
+- [x] No secrets
