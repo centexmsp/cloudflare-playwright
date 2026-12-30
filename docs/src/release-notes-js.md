@@ -83,7 +83,10 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     wait: {
+      /*
       stdout: '/Listening on port (?<my_server_port>\\d+)/'
+      */
+      ,
       stdout: /Listening on port (?<my_server_port>\d+)/
     },
   },
@@ -95,7 +98,9 @@ If you include a named capture group into the expression, then Playwright will p
 ```js
 import { test, expect } from '@playwright/test';
 
+/*
 test.use({ baseUrl: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
+*/
 test.use({ baseURL: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
 
 test('homepage', async ({ page }) => {

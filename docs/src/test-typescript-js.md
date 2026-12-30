@@ -58,6 +58,7 @@ Here is an example `tsconfig.json` that works with Playwright:
     "baseUrl": ".",
     "paths": {
       "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to "baseUrl".
+      ,
       "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to the tsconfig.
     }
   }

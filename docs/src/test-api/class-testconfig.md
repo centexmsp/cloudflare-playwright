@@ -800,7 +800,10 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     wait: {
+      /*
       stdout: '/Listening on port (?<my_server_port>\\d+)/'
+      */
+      ,
       stdout: /Listening on port (?<my_server_port>\d+)/
     },
   },
@@ -810,7 +813,10 @@ export default defineConfig({
 ```js
 import { test, expect } from '@playwright/test';
 
+/*
 test.use({ baseUrl: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
+*/
+test.use({ baseURL: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
 
 test('homepage', async ({ page }) => {
   await page.goto('/');
