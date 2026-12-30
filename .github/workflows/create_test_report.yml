@@ -29,14 +29,6 @@ jobs:
         namePrefix: 'blob-report'
         path: 'all-blob-reports'
 
-    - name: Merge reports
-      run: |
-        npx playwright merge-reports --config .github/workflows/merge.config.ts ./all-blob-reports
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        NODE_OPTIONS: --max-old-space-size=8192
-        HTML_REPORT_URL: 'https://mspwblobreport.z1.web.core.windows.net/run-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}-${{ github.sha }}/index.html'
-
     - name: Detect Azure report credentials
       id: azure
       env:
@@ -50,6 +42,14 @@ jobs:
           echo "present=false" >> "$GITHUB_OUTPUT"
           echo "Azure report credentials are absent; skip Azure upload"
         fi
+
+    - name: Merge reports
+      run: |
+        npx playwright merge-reports --config .github/workflows/merge.config.ts ./all-blob-reports
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        NODE_OPTIONS: --max-old-space-size=8192
+        HTML_REPORT_URL: ${{ steps.azure.outputs.present == 'true' && format('https://mspwblobreport.z1.web.core.windows.net/run-{0}-{1}-{2}/index.html', github.event.workflow_run.id, github.event.workflow_run.run_attempt, github.sha) || '' }}
 
     - name: Azure Login
       if: steps.azure.outputs.present == 'true'
