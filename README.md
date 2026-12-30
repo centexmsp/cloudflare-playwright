@@ -249,7 +249,7 @@ npm run build
 | PLAN.md | plan, work orders, pending work |
 
 ## Configuration
-Configuration names live in the retained Configuration section and in `wrangler.toml` for Worker examples. Secrets: 1Password CLI per [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10) and [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100); never in argv or env of staff tools.
+Configuration names live in the retained Configuration section, in `packages/playwright-cloudflare/examples/todomvc/wrangler.toml`, and in `packages/playwright-cloudflare/examples/stagehand/wrangler.jsonc`. Secrets: 1Password CLI per [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10) and [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100); never in argv or env of staff tools.
 
 ## Testing
 Documented commands: `npm ci`, `git submodule update --init`, and `cd packages/playwright-cloudflare && npm run build`. Those three commands succeeded on 2026-12-30 with Node 20.20.2. Coverage target: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md#4-testing-standards) section 4. Hosted checks on this fork are active. Program hosted Actions stay frozen; local merge evidence applies.
