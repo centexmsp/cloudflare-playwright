@@ -28,8 +28,8 @@ import type { StackFrame } from '@protocol/channels';
 import type { RawStack } from 'playwright-core/lib/utils';
 import type { TestCase } from './common/test';
 
-const PLAYWRIGHT_TEST_PATH = '.';
-const PLAYWRIGHT_CORE_PATH = '.';
+const PLAYWRIGHT_TEST_PATH = path.join(__dirname, '..');
+const PLAYWRIGHT_CORE_PATH = path.dirname(require.resolve('playwright-core/package.json'));
 
 export function filterStackTrace(e: Error): { message: string, stack: string, cause?: ReturnType<typeof filterStackTrace> } {
   const name = e.name ? e.name + ': ' : '';

@@ -394,6 +394,8 @@ async function urlToWSEndpoint(progress: Progress, endpointURL: string, headers:
     return endpointURL;
   progress.log(`<ws preparing> retrieving websocket url from ${endpointURL}`);
   const url = new URL(endpointURL);
+  // persistent is a Playwright connect flag, not a DevTools discovery query.
+  url.searchParams.delete('persistent');
   if (!url.pathname.endsWith('/'))
     url.pathname += '/';
   url.pathname += 'json/version/';

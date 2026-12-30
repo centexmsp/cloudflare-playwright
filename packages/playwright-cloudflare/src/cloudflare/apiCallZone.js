@@ -1,7 +1,4 @@
 'use strict';
 
-const { AsyncLocalStorage } = require('async_hooks');
-
-// Node loads this file when the built playwright-core require resolves ./apiCallZone.
-// The sibling TypeScript source stays the module used by the Cloudflare package build.
-exports.apiCallZone = new AsyncLocalStorage();
+// Re-export the playwright-core zone so Node and the Cloudflare wrappers share one store.
+exports.apiCallZone = require('../../../playwright-core/lib/client/apiCallZone').apiCallZone;

@@ -161,7 +161,12 @@ class CdpContextFactory extends BaseContextFactory {
   }
 
   protected override async _doObtainBrowser(): Promise<playwright.Browser> {
-    return playwright.chromium.connectOverCDP(this.config.browser.cdpEndpoint!, {
+    // This fork attaches the default CDP context only when the endpoint asks for persistent.
+    // Keep websocket URLs unchanged; Chrome CDP sockets reject extra query flags.
+    const endpoint = new URL(this.config.browser.cdpEndpoint!);
+    if ((endpoint.protocol === 'http:' || endpoint.protocol === 'https:') && !endpoint.searchParams.has('persistent'))
+      endpoint.searchParams.set('persistent', 'true');
+    return playwright.chromium.connectOverCDP(endpoint.toString(), {
       headers: this.config.browser.cdpHeaders,
       timeout: this.config.browser.cdpTimeout
     });

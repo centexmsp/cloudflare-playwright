@@ -19,7 +19,7 @@ import { ValidationError, maybeFindValidator  } from '../protocol/validator';
 import { methodMetainfo } from '../utils/isomorphic/protocolMetainfo';
 import { captureLibraryStackTrace } from './clientStackTrace';
 import { stringifyStackFrames } from '../utils/isomorphic/stackTrace';
-import { apiCallZone } from '../../../playwright-cloudflare/src/cloudflare/apiCallZone';
+import { apiCallZone } from './apiCallZone';
 
 import type { ClientInstrumentation } from './clientInstrumentation';
 import type { Connection } from './connection';
