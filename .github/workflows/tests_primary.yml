@@ -167,6 +167,9 @@ jobs:
     - run: npx playwright install chromium
     - name: Checkout extension
       run: git clone https://github.com/microsoft/playwright-vscode.git
+    - name: Pin extension to the Playwright 1.58.2 revision
+      run: git checkout --detach 9277f5bba5592d7b02939eeec2c1c5aad391e241
+      working-directory: ./playwright-vscode
     - name: Print extension revision
       run: git rev-parse HEAD
       working-directory: ./playwright-vscode
