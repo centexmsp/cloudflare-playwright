@@ -231,10 +231,16 @@ class ApiParser {
     const arg = parseVariable(spec.text);
     const properties = [];
     for (const child of /** @type {MarkdownLiNode[]} */ (spec.children) || []) {
+      if (!child.text)
+        continue;
       const { name, text } = parseVariable(/** @type {string} */(child.text));
       const comments = /** @type {MarkdownNode[]} */ ([{ type: 'text', text }]);
       const childType = this.parseType(child, since);
-      properties.push(docs.Member.createProperty({ langs: {}, since, deprecated: undefined, discouraged: undefined }, name, childType.type, comments, !childType.optional));
+      const property = docs.Member.createProperty({ langs: {}, since, deprecated: undefined, discouraged: undefined }, name, childType.type, comments, !childType.optional);
+      const existing = properties.findIndex(item => item.name === name);
+      if (existing !== -1)
+        properties.splice(existing, 1);
+      properties.push(property);
     }
     const type = docs.Type.parse(arg.type, properties);
     return { type, optional: arg.optional };

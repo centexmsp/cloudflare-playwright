@@ -631,9 +631,18 @@ Locator description.
 * langs: python, java, csharp
 - returns: <[null]|[string]>
 
+Returns locator description previously set with [`method: Locator.describe`]. Returns `null` if no custom description has been set. Prefer `Locator.toString()` for a human-readable representation, as it uses the description when available.
 Returns locator description previously set with [`method: Locator.describe`]. Returns `null` if no custom description has been set.
 
 **Usage**
+
+```js
+const button = page.getByRole('button').describe('Subscribe button');
+console.log(button.description()); // "Subscribe button"
+
+const input = page.getByRole('textbox');
+console.log(input.description()); // null
+```
 
 ```python async
 button = page.get_by_role("button").describe("Subscribe button")

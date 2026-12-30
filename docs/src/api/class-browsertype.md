@@ -211,6 +211,13 @@ A CDP websocket endpoint or http url to connect to. For example `http://localhos
 
 Additional HTTP headers to be sent with connect request. Optional.
 
+### option: BrowserType.connectOverCDP.slowMo
+* since: v1.11
+- `slowMo` <[float]>
+
+Slows down Playwright operations by the specified amount of milliseconds. Useful so that you
+can see what is going on. Defaults to 0.
+
 ### option: BrowserType.connectOverCDP.isLocal
 * since: v1.58
 - `isLocal` <[boolean]>
@@ -227,6 +234,7 @@ the file system being the same between Playwright and the Browser.
 Logger sink for Playwright logging. Optional.
 
 ### option: BrowserType.connectOverCDP.slowMo
+* hidden
 * since: v1.11
 - `slowMo` <[float]>
 

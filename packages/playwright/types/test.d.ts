@@ -1001,6 +1001,7 @@ interface TestConfig<TestArgs = {}, WorkerArgs = {}> {
    *   webServer: {
    *     command: 'npm run start',
    *     wait: {
+   *       stdout: '/Listening on port (?<my_server_port>\\d+)/'
    *       stdout: /Listening on port (?<my_server_port>\d+)/
    *     },
    *   },
@@ -6747,6 +6748,12 @@ export interface PlaywrightWorkerOptions {
   /**
    * Whether to run browser in headless mode. More details for
    * [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and
+   *
+   * ```txt
+   * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the
+   * [`option: BrowserType.launch.devtools`] option is `true`.
+   * ```
+   *
    * [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true`.
    *
    * **Usage**
@@ -10248,4 +10255,3 @@ interface TestConfigWebServer {
    */
   url?: string;
 }
-

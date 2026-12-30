@@ -83,6 +83,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     wait: {
+      stdout: '/Listening on port (?<my_server_port>\\d+)/'
       stdout: /Listening on port (?<my_server_port>\d+)/
     },
   },
@@ -94,6 +95,7 @@ If you include a named capture group into the expression, then Playwright will p
 ```js
 import { test, expect } from '@playwright/test';
 
+test.use({ baseUrl: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
 test.use({ baseURL: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
 
 test('homepage', async ({ page }) => {
@@ -105,12 +107,14 @@ This is not just useful for capturing varying ports of dev servers. You can also
 
 ### Breaking Change
 
+After 3 years of being deprecated, we removed `Page#accessibility` from our API. Please use other libraries such as [Axe](https://www.deque.com/axe/) if you need to test page accessibility. See our Node.js [guide](https://playwright.dev/docs/accessibility-testing) for integration with Axe.
 After 3 years of being deprecated, we removed `page.accessibility` from our API. Please use other libraries such as [Axe](https://www.deque.com/axe/) if you need to test page accessibility. See our Node.js [guide](https://playwright.dev/docs/accessibility-testing) for integration with Axe.
 
 ### New APIs
 
 - New property [`property: TestConfig.tag`] adds a tag to all tests in this run. This is useful when using [merge-reports](./test-sharding.md#merging-reports-from-multiple-shards).
 - [`event: Worker.console`] event is emitted when JavaScript within the worker calls one of console API methods, e.g. console.log or console.dir. [`method: Worker.waitForEvent`] can be used to wait for it.
+- [`method: Locator.description`] returns locator description previously set with [`method: Locator.describe`], and `Locator.toString()` now uses the description when available.
 - [`method: Locator.description`] returns locator description previously set with [`method: Locator.describe`], and [`method: Locator.toString`] now uses the description when available.
 - New option [`option: Locator.click.steps`] in [`method: Locator.click`] and [`method: Locator.dragTo`] that configures the number of `mousemove` events emitted while moving the mouse pointer to the target element.
 - Network requests issued by [Service Workers](./service-workers.md#network-events-and-routing) are now reported and can be routed through the [BrowserContext](./api/class-browsercontext.md), only in Chromium. You can opt out using the `PLAYWRIGHT_DISABLE_SERVICE_WORKER_NETWORK` environment variable.
@@ -119,6 +123,7 @@ After 3 years of being deprecated, we removed `page.accessibility` from our API.
 ### Browser Versions
 
 - Chromium 143.0.7499.4
+- Mozilla Firefox 142.0.1
 - Mozilla Firefox 144.0.2
 - WebKit 26.0
 
