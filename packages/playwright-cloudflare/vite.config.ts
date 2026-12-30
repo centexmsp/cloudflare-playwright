@@ -43,12 +43,12 @@ export default defineConfig({
       './expectBundleImpl': path.resolve(__dirname, './src/bundles/expectBundleImpl'),
       'pngjs': path.resolve(__dirname, './src/bundles/pngjs'),
 
-      "child_process": path.resolve(__dirname, './src/mocks/childProcess'),
-      "node:child_process": path.resolve(__dirname, './src/mocks/childProcess'),
-      "readline": path.resolve(__dirname, './src/mocks/readline'),
-      "node:readline": path.resolve(__dirname, './src/mocks/readline'),
-      "inspector": path.resolve(__dirname, './src/mocks/inspector'),
-      "node:inspector": path.resolve(__dirname, './src/mocks/inspector'),
+      'child_process': path.resolve(__dirname, './src/mocks/childProcess'),
+      'node:child_process': path.resolve(__dirname, './src/mocks/childProcess'),
+      'readline': path.resolve(__dirname, './src/mocks/readline'),
+      'node:readline': path.resolve(__dirname, './src/mocks/readline'),
+      'inspector': path.resolve(__dirname, './src/mocks/inspector'),
+      'node:inspector': path.resolve(__dirname, './src/mocks/inspector'),
 
       // replace playwright transport with cloudflare workers transport
       './transport': path.resolve(__dirname, './src/cloudflare/webSocketTransport'),

@@ -33,7 +33,7 @@ export class TestsServer extends DurableObject<Env> {
     super(state, env);
   }
 
-  async fetch(request: Request): Promise<Response> {
+  override async fetch(request: Request): Promise<Response> {
     if (!isUnderTest())
       return new Response('Not under test', { status: 500 });
 
@@ -92,7 +92,7 @@ export class TestsServer extends DurableObject<Env> {
           expectedStatus: 'skipped'
         } satisfies TestEndPayload);
       }
-      const [error] = result.errors;       
+      const [error] = result.errors;
       log(`❌ ${fullTitle} failed with status ${result.status}${error ? `: ${formatError(error)}` : ''}`);
     }
     return Response.json(result);

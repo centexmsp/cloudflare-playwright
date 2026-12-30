@@ -12,6 +12,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith('/v1')) {
+      // eslint-disable-next-line no-console -- request tracing for the local test server
       console.log('Forwarding request to binding', url.pathname);
       const binding = getBinding(url);
       const forwardUrl = new URL(request.url);

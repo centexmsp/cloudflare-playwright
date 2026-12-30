@@ -6,6 +6,7 @@
  * interface definitions or `as` casts.
  */
 
+import { expectType } from 'tsd';
 import type {
   CDPSession,
   HandoffResponse,
@@ -15,7 +16,6 @@ import type {
   GetSessionIdResponse,
   GetHandoffStateResponse,
 } from '@cloudflare/playwright';
-import { expectType } from 'tsd';
 
 declare const cdp: CDPSession;
 

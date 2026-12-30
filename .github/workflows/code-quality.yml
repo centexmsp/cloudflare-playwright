@@ -10,6 +10,7 @@ jobs:
   python-quality:
     name: Python Code Quality
     runs-on: ubuntu-latest
+    if: hashFiles('requirements.txt') != ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -74,6 +75,7 @@ jobs:
   tests:
     name: Run Tests
     runs-on: ubuntu-latest
+    if: hashFiles('requirements.txt') != '' && hashFiles('requirements-test.txt') != ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

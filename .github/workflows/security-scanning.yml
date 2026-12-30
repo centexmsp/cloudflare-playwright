@@ -20,6 +20,7 @@ jobs:
   python-security:
     name: Python Security Scan
     runs-on: ubuntu-latest
+    if: hashFiles('requirements-security.txt') != ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

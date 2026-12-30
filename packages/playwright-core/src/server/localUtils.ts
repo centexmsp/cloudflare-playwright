@@ -90,7 +90,7 @@ export async function zip(progress: Progress, stackSessions: Map<string, StackSe
             promise.resolve();
           })
           .on('error', error => promise.reject(error));
-      });
+    });
     await progress.race(promise);
     await deleteStackSession(progress, stackSessions, params.stacksId);
     return;

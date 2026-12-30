@@ -49,6 +49,8 @@ const ignores = [
   "**/.wrangler/",
   "packages/playwright-cloudflare/src/bundles/*",
   "packages/playwright-cloudflare/src/injected/*",
+  "packages/playwright-cloudflare/tests/workerTests/",
+  "packages/playwright-cloudflare/tests/proxyTests/",
   "packages/playwright-core/bundles/zip/src/third_party/",
   "packages/playwright-core/src/generated/*",
   "packages/playwright-core/src/third_party/",
@@ -421,6 +423,42 @@ export default [
     },
     rules: {
       ...noFloatingPromisesRules,
+    },
+  },
+  {
+    files: ['packages/playwright-cloudflare/tests/**/*.ts'],
+    languageOptions: {
+      parser: tsParser,
+      ecmaVersion: 9,
+      sourceType: 'module',
+      parserOptions: {
+        project: path.join(__dirname, 'packages/playwright-cloudflare/tests/tsconfig.json'),
+      },
+    },
+  },
+  {
+    files: ['packages/playwright-cloudflare/examples/todomvc/**/*.ts'],
+    languageOptions: {
+      parser: tsParser,
+      ecmaVersion: 9,
+      sourceType: 'module',
+      parserOptions: {
+        project: path.join(__dirname, 'packages/playwright-cloudflare/examples/todomvc/tsconfig.json'),
+      },
+    },
+  },
+  {
+    files: [
+      'packages/playwright-cloudflare/examples/stagehand/**/*.ts',
+      'packages/playwright-cloudflare/examples/stagehand/**/*.tsx',
+    ],
+    languageOptions: {
+      parser: tsParser,
+      ecmaVersion: 9,
+      sourceType: 'module',
+      parserOptions: {
+        project: path.join(__dirname, 'packages/playwright-cloudflare/examples/stagehand/tsconfig.json'),
+      },
     },
   },
   {

@@ -35,5 +35,8 @@
   "exclude": [
     "packages/*/lib",
     "packages/html-reporter/",
+    "packages/**/node_modules",
+    "packages/playwright-cloudflare/tests",
+    "packages/playwright-cloudflare/examples",
   ]
 }

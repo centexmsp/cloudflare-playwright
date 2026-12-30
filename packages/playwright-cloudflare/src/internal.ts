@@ -12,11 +12,11 @@ import { debug } from 'playwright-core/lib/utilsBundle';
 
 import { isUnsupportedOperationError } from './cloudflare/unsupportedOperations';
 
+import { Project } from '../types/test';
 import playwright from '.';
 
 import type { Attachment, SuiteInfo, TestCaseInfo, TestContext, TestResult } from '../internal';
 import type { ClientInstrumentationListener } from 'playwright-core/lib/client/clientInstrumentation';
-import { Project } from '../types/test';
 
 export { isUnderTest, asLocator } from 'playwright-core/lib/utils';
 export { debug } from 'playwright-core/lib/utilsBundle';
@@ -26,6 +26,7 @@ export * from 'playwright-core/lib/zipBundle';
 export * from 'playwright-core/lib/utilsBundle';
 
 // console.log must be called inside a function because it's undefined on startup
+// eslint-disable-next-line no-console -- console.log is the debug sink here
 debug.log = (...args: any[]) => console.log(...args);
 
 // @ts-ignore
@@ -114,7 +115,8 @@ class TestWorker extends WorkerMain {
         },
       },
       artifactsDir: `/tmp/tests`,
-      recoverFromStepErrors: false,
+      pauseOnError: false,
+      pauseAtEnd: false,
     });
   }
 

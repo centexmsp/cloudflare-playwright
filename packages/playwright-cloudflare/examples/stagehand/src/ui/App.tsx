@@ -42,7 +42,7 @@ export default function App() {
         setLoading(true);
       };
 
-      ws.onmessage = (event) => {
+      ws.onmessage = event => {
         try {
           const { type, data } = JSON.parse(event.data) as WSMessage;
           switch (type) {
@@ -93,17 +93,17 @@ export default function App() {
   }, [wsUrl]);
 
   return (
-    <div className="app">
-      <div className="left">
+    <div className='app'>
+      <div className='left'>
         <h1>Movie Information</h1>
 
         {loading && (
-          <div aria-live="polite" className="center loading">
-            <span className="loader" />
-            <div className="loading-text">
+          <div aria-live='polite' className='center loading'>
+            <span className='loader' />
+            <div className='loading-text'>
               Loading movie information...
-              <div className="logline">
-                <span className="logline-category">[{logLine?.category ?? 'info'}]</span>{' '}
+              <div className='logline'>
+                <span className='logline-category'>[{logLine?.category ?? 'info'}]</span>{' '}
                 {logLine?.message ?? 'This can take a few seconds...'}
               </div>
             </div>
@@ -121,16 +121,16 @@ export default function App() {
         )}
 
         {error && (
-          <div className="center error">
+          <div className='center error'>
             <h2>Something went wrong</h2>
             <p>{error.message}</p>
             {error.stack && <pre>{error.stack}</pre>}
           </div>
         )}
       </div>
-      <div className="right">
-        <div className="right-inner">
-          {screenshot && <img className="screenshot" alt="Screenshot" src={screenshot} />}
+      <div className='right'>
+        <div className='right-inner'>
+          {screenshot && <img className='screenshot' alt='Screenshot' src={screenshot} />}
         </div>
       </div>
     </div>

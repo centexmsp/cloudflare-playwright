@@ -12,21 +12,21 @@ const CORS_HEADERS = {
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
-    
-    if (url.pathname !== '/') {
-      return new Response(null, { status: 404 });
-    }
 
-    if (request.method === 'OPTIONS') {
+    if (url.pathname !== '/')
+      return new Response(null, { status: 404 });
+
+
+    if (request.method === 'OPTIONS')
       return new Response(null, { headers: CORS_HEADERS });
-    }
-    
+
+
     const trace = url.searchParams.has('trace') || request.headers.get('referer') === 'https://trace.playwright.dev/';
-    const todos = url.searchParams.getAll('todo');    
-    
+    const todos = url.searchParams.getAll('todo');
+
     const browser = await launch(env.MYBROWSER);
     const page = await browser.newPage();
-    
+
     if (trace)
       await page.context().tracing.start({ screenshots: true, snapshots: true });
 
@@ -51,7 +51,7 @@ export default {
     ));
 
     if (trace) {
-      // we must write the trace to /tmp as it is the only directory 
+      // we must write the trace to /tmp as it is the only directory
       // that is writable in the worker
       await page.context().tracing.stop({ path: '/tmp/trace.zip' });
       await browser.close();
