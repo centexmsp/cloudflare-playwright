@@ -7,6 +7,8 @@ const baseDir = __dirname.replace(/\\/g, '/');
 // https://vitejs.dev/config/
 export default defineConfig({
   resolve: {
+    // Prefer TypeScript when a Node CommonJS shim sits beside the same module name.
+    extensions: ['.ts', '.tsx', '.mts', '.mjs', '.js', '.jsx', '.json'],
     alias: {
       'playwright-core/lib': path.resolve(__dirname, '../playwright-core/src'),
       'playwright/lib': path.resolve(__dirname, '../playwright/src'),
