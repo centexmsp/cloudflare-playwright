@@ -43,6 +43,9 @@ Playwright fork that works with Cloudflare Browser Rendering. See [README.md](RE
 - 2026-12-30 4:32 PM CT: this STEP DOCS pull request records pull #5. The earlier line that calls the PLAN.md and README pull current is retained history.
 - 2026-12-30 4:32 PM CT: the GitHub-read bullet that named #4 as the latest merged pull is retained history. Latest merged pull is #5 at `8b7b7353`. Pull #2 remains OPEN and skipped.
 - 2026-12-30 4:32 PM CT: the Open PRs bullet that called the PLAN.md and README pull the current docs update is retained history. Pull #5 merged. This STEP DOCS pull is the current docs update. Pull #2 remains OPEN and skipped.
+- 2026-12-30 7:15 PM CT: pull #6 merged at `2aeb7772`. STEP DOCS is on main. Checkout `~/cloudflare-playwright` equals GitHub main. The earlier line that calls the STEP DOCS pull request current is retained history.
+- 2026-12-30 7:15 PM CT: the bullet that named #5 as the latest merged pull is retained history. Latest merged pull is #6 at `2aeb7772`. Pull #2 remains OPEN and skipped.
+- 2026-12-30 7:15 PM CT: the bullet that called the STEP DOCS pull the current docs update is retained history. Pull #6 merged. This follow-up docs pull is the current docs update. Pull #2 remains OPEN and skipped.
 
 ## 4. Work orders (current)
 ID format cloudflare-playwright-Wn. Priority P1-P5 ([STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md#13-work-ordering-standard-mandatory--2026-10-21) section 13). At most one is in progress.
@@ -94,5 +97,6 @@ Current pending work after pull #5, lower priority number first:
 ## 8. Change log of this plan
 - 2026-12-30: created from live repository facts in branch `r3/m5/docs-p24-cloudflare-playwright-plan`.
 - 2026-12-30 4:32 PM CT: consolidation phase 24: merged #5; removed none; worktrees left: none. PLAN.md is on main `8b7b7353`.
+- 2026-12-30 7:15 PM CT: consolidation phase 24: merged #5 and #6; removed none; worktrees left: none. Main is `2aeb7772`.
 
 Consolidation links: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md) (L1), [REPO_HOME_ONE_CHECKOUT_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/REPO_HOME_ONE_CHECKOUT_SSOT.md) (L3), [cos-workqueue RULES.md](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md) (L4), catalog row [CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md#3-full-roster) section 3, row `cloudflare-playwright`.

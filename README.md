@@ -8,6 +8,8 @@ Phase 24 on the M5, 2026-12-30. This pull request adds `PLAN.md` and the README 
 
 Phase 24 on the M5, 2026-12-30 4:32 PM CT. consolidation phase 24: merged #4 and #5; removed none; worktrees left: none. Main is `8b7b7353`. `PLAN.md` is on main. This STEP DOCS pull records that merge. The earlier Phase 24 paragraph that says this pull request adds `PLAN.md` is retained history from the PLAN.md pull.
 
+Phase 24 on the M5, 2026-12-30 7:15 PM CT. consolidation phase 24: merged #4, #5, and #6; removed none; worktrees left: none. Main is `2aeb7772`. `PLAN.md` is on main. The 4:32 PM CT paragraph that says this STEP DOCS pull records the pull #5 merge is retained history. This follow-up docs pull records pull #6.
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/playwright/tree/main/packages/playwright-cloudflare/examples/todomvc)
 
 Fork of [Playwright](https://github.com/microsoft/playwright/) that was modified to be compatible with [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Browser Run](https://developers.cloudflare.com/browser-rendering/) (formerly Browser Rendering).
