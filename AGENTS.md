@@ -8,7 +8,7 @@ Phase 26 on the M5, 2027-01-01. The one checkout is `~/cloudflare-playwright`. T
 - One checkout: `~/cloudflare-playwright`. Do not add a worktree or a lane folder.
 - The grok TUI ignores `.mdc` rules and reads this file. A nested `AGENTS.md` wins over this one.
 - This repo is a fork of `cloudflare/playwright`. Keep the upstream Apache-2.0 license.
-- Pull #2 stays skipped. Do not merge it from this docs pull.
+- Pulls #2 and #3 stay skipped. Do not merge them from this docs pull.
 - Live `wrangler` deploy stays HITL. Do not deploy unless the task names it.
 - Do not bump the jest submodule pointer `855864e3`. That pointer stays SUBMODULE-DEFERRED.
 

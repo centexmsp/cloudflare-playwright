@@ -47,6 +47,7 @@ Playwright fork that works with Cloudflare Browser Rendering. See [README.md](RE
 - 2026-12-30 7:15 PM CT: the bullet that named #5 as the latest merged pull is retained history. Latest merged pull is #6 at `2aeb7772`. Pull #2 remains OPEN and skipped.
 - 2026-12-30 7:15 PM CT: the bullet that called the STEP DOCS pull the current docs update is retained history. Pull #6 merged. This follow-up docs pull is the current docs update. Pull #2 remains OPEN and skipped.
 - 2027-01-01: this Phase 26 pull request adds `AGENTS.md`. The section 2 line that says `AGENTS.md` is absent is retained history.
+- 2027-01-01: pull #7 merged at `af00c5c4`. Latest merged pull is #7. The 7:15 PM CT lines that name #6 as the latest merged pull are retained history. Pulls #2 and #3 remain OPEN and skipped.
 
 ## 4. Work orders (current)
 ID format cloudflare-playwright-Wn. Priority P1-P5 ([STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md#13-work-ordering-standard-mandatory--2026-10-21) section 13). At most one is in progress.
@@ -69,8 +70,8 @@ The work-order table after pull #5 is retained history. Current work order for P
 
 | ID | Priority | Title | State (queued / in progress / review / done) | Acceptance (testable) | Branch / PR | Blocked on |
 |---|---|---|---|---|---|---|
-| cloudflare-playwright-W4 | P2 | Add AGENTS.md | review | AGENTS.md is on main and names the STOP, no-push, and one-checkout rules | r3/m5/docs-p26-cloudflare-playwright | none |
 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | queued | git status clean on main, 0 stashes, 0 commits off remote, no other checkout of this repo on disk | none | none |
+| cloudflare-playwright-W4 | P2 | Add AGENTS.md | review | AGENTS.md is on main and names the STOP, no-push, and one-checkout rules | r3/m5/docs-p26-cloudflare-playwright | none |
 
 ## 5. Pending work (queue, ordered)
 | Pos | ID | Priority | Title | Why now / depends on |
@@ -92,8 +93,8 @@ The pending-work table after pull #5 is retained history. Current pending work f
 
 | Pos | ID | Priority | Title | Why now / depends on |
 |---|---|---|---|---|
-| 1 | cloudflare-playwright-W4 | P2 | Add AGENTS.md | Section D item 6 still requires AGENTS.md |
-| 2 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | W4 is in review |
+| 1 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | W2 is done |
+| 2 | cloudflare-playwright-W4 | P2 | Add AGENTS.md | Section D item 6 still requires AGENTS.md |
 | 3 | cloudflare-playwright-W3 | P3 | Decide the jest submodule pointer `855864e3` | SUBMODULE-DEFERRED; in81 |
 
 ## 6. Decisions and risks

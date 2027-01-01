@@ -10,7 +10,7 @@ Phase 24 on the M5, 2026-12-30 4:32 PM CT. consolidation phase 24: merged #4 and
 
 Phase 24 on the M5, 2026-12-30 7:15 PM CT. consolidation phase 24: merged #4, #5, and #6; removed none; worktrees left: none. Main is `2aeb7772`. `PLAN.md` is on main. The 4:32 PM CT paragraph that says this STEP DOCS pull records the pull #5 merge is retained history. This follow-up docs pull records pull #6.
 
-Phase 26 on the M5, 2027-01-01. This pull request adds `AGENTS.md`. The earlier PLAN.md line that says `AGENTS.md` is absent is retained history. Checkout is `~/cloudflare-playwright`. Agent contract: [AGENTS.md](AGENTS.md).
+Phase 26 on the M5, 2027-01-01. This pull request adds `AGENTS.md`. The earlier PLAN.md line that says `AGENTS.md` is absent is retained history. The 7:15 PM CT paragraph that says main is `2aeb7772` is retained history. Pull #7 merged at `af00c5c4`. Checkout is `~/cloudflare-playwright`. Agent contract: [AGENTS.md](AGENTS.md). Pulls #2 and #3 stay skipped.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/playwright/tree/main/packages/playwright-cloudflare/examples/todomvc)
 
