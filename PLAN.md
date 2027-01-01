@@ -46,6 +46,7 @@ Playwright fork that works with Cloudflare Browser Rendering. See [README.md](RE
 - 2026-12-30 7:15 PM CT: pull #6 merged at `2aeb7772`. STEP DOCS is on main. Checkout `~/cloudflare-playwright` equals GitHub main. The earlier line that calls the STEP DOCS pull request current is retained history.
 - 2026-12-30 7:15 PM CT: the bullet that named #5 as the latest merged pull is retained history. Latest merged pull is #6 at `2aeb7772`. Pull #2 remains OPEN and skipped.
 - 2026-12-30 7:15 PM CT: the bullet that called the STEP DOCS pull the current docs update is retained history. Pull #6 merged. This follow-up docs pull is the current docs update. Pull #2 remains OPEN and skipped.
+- 2027-01-01: this Phase 26 pull request adds `AGENTS.md`. The section 2 line that says `AGENTS.md` is absent is retained history.
 
 ## 4. Work orders (current)
 ID format cloudflare-playwright-Wn. Priority P1-P5 ([STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md#13-work-ordering-standard-mandatory--2026-10-21) section 13). At most one is in progress.
@@ -64,6 +65,13 @@ Current work order after pull #5:
 | cloudflare-playwright-W2 | P2 | Add PLAN.md (this file) and bring README to the 2026 template | done | PLAN.md and the README standard sections are on main `8b7b7353` | merged #5 | none |
 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | queued | git status clean on main, 0 stashes, 0 commits off remote, no other checkout of this repo on disk | none | none |
 
+The work-order table after pull #5 is retained history. Current work order for Phase 26:
+
+| ID | Priority | Title | State (queued / in progress / review / done) | Acceptance (testable) | Branch / PR | Blocked on |
+|---|---|---|---|---|---|---|
+| cloudflare-playwright-W4 | P2 | Add AGENTS.md | review | AGENTS.md is on main and names the STOP, no-push, and one-checkout rules | r3/m5/docs-p26-cloudflare-playwright | none |
+| cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | queued | git status clean on main, 0 stashes, 0 commits off remote, no other checkout of this repo on disk | none | none |
+
 ## 5. Pending work (queue, ordered)
 | Pos | ID | Priority | Title | Why now / depends on |
 |---|---|---|---|---|
@@ -79,6 +87,14 @@ Current pending work after pull #5, lower priority number first:
 |---|---|---|---|---|
 | 1 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | W2 is done |
 | 2 | cloudflare-playwright-W3 | P3 | Decide the jest submodule pointer `855864e3` | SUBMODULE-DEFERRED; in81 |
+
+The pending-work table after pull #5 is retained history. Current pending work for Phase 26:
+
+| Pos | ID | Priority | Title | Why now / depends on |
+|---|---|---|---|---|
+| 1 | cloudflare-playwright-W4 | P2 | Add AGENTS.md | Section D item 6 still requires AGENTS.md |
+| 2 | cloudflare-playwright-W1 | P1 | Keep one checkout ~/cloudflare-playwright, current on main | W4 is in review |
+| 3 | cloudflare-playwright-W3 | P3 | Decide the jest submodule pointer `855864e3` | SUBMODULE-DEFERRED; in81 |
 
 ## 6. Decisions and risks
 - Parallel lanes are retired (one checkout, one task at a time).
@@ -98,5 +114,6 @@ Current pending work after pull #5, lower priority number first:
 - 2026-12-30: created from live repository facts in branch `r3/m5/docs-p24-cloudflare-playwright-plan`.
 - 2026-12-30 4:32 PM CT: consolidation phase 24: merged #5; removed none; worktrees left: none. PLAN.md is on main `8b7b7353`.
 - 2026-12-30 7:15 PM CT: consolidation phase 24: merged #5 and #6; removed none; worktrees left: none. Main is `2aeb7772`.
+- 2027-01-01: consolidation phase 26: this pull request adds AGENTS.md; removed none; worktrees left: none.
 
 Consolidation links: [STANDARDS_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/STANDARDS_SSOT.md) (L1), [REPO_HOME_ONE_CHECKOUT_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/REPO_HOME_ONE_CHECKOUT_SSOT.md) (L3), [cos-workqueue RULES.md](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md) (L4), catalog row [CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md](https://github.com/centexmsp/repository-restructuring/blob/edb1c489571927bae06648b17458cb5172349f35/docs/CENTEXMSP_GITHUB_ACCOUNT_REPO_CATALOG_SSOT.md#3-full-roster) section 3, row `cloudflare-playwright`.

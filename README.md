@@ -10,6 +10,8 @@ Phase 24 on the M5, 2026-12-30 4:32 PM CT. consolidation phase 24: merged #4 and
 
 Phase 24 on the M5, 2026-12-30 7:15 PM CT. consolidation phase 24: merged #4, #5, and #6; removed none; worktrees left: none. Main is `2aeb7772`. `PLAN.md` is on main. The 4:32 PM CT paragraph that says this STEP DOCS pull records the pull #5 merge is retained history. This follow-up docs pull records pull #6.
 
+Phase 26 on the M5, 2027-01-01. This pull request adds `AGENTS.md`. The earlier PLAN.md line that says `AGENTS.md` is absent is retained history. Checkout is `~/cloudflare-playwright`. Agent contract: [AGENTS.md](AGENTS.md).
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/playwright/tree/main/packages/playwright-cloudflare/examples/todomvc)
 
 Fork of [Playwright](https://github.com/microsoft/playwright/) that was modified to be compatible with [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Browser Run](https://developers.cloudflare.com/browser-rendering/) (formerly Browser Rendering).
@@ -251,6 +253,7 @@ npm run build
 | docs/ | Playwright documentation sources |
 | LICENSE | Apache License 2.0 |
 | PLAN.md | plan, work orders, pending work |
+| AGENTS.md | agent contract |
 
 ## Configuration
 Configuration names live in the retained Configuration section, in `packages/playwright-cloudflare/examples/todomvc/wrangler.toml`, and in `packages/playwright-cloudflare/examples/stagehand/wrangler.jsonc`. Secrets: 1Password CLI per [RUL-S10](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-s10) and [RUL-C100](https://github.com/centexmsp/cos-workqueue/blob/1773baaff3abee5d5c6d59b09b9035d498dae5ca/RULES.md#rul-c100); never in argv or env of staff tools.
